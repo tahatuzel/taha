@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Kişisel Skill Reposu | Mimari ve kullanım senaryoları</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172842;
+      --muted: #46566c;
+      --line: #dce5ee;
+      --paper: #fff;
+      --wash: #f2f6fa;
+      --accent: #0b645c;
+      --pale-accent: #e9f6f1;
+      font: 16px/1.65 "Segoe UI", system-ui, sans-serif;
+      scroll-padding-top: 1rem;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--wash); }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #168579; outline-offset: 4px; }
+    h1, h2, h3 { margin: 0; line-height: 1.18; letter-spacing: -.025em; }
+    h2 { font-size: clamp(1.55rem, 3.5vw, 2.12rem); margin-bottom: 1rem; }
+    h3 { font-size: 1.18rem; }
+    p { margin: .72rem 0; }
+    ol, ul { padding-inline-start: 1.35rem; }
+    li + li { margin-top: .45rem; }
+    code { font: .89em/1.55 Consolas, monospace; overflow-wrap: anywhere; }
+    p code, li code, td code { color: #155650; background: var(--pale-accent); padding: .05em .27em; border-radius: 4px; }
+    .wrap { width: min(100% - 2.5rem, 75rem); margin-inline: auto; }
+    .skip { position: absolute; left: 1rem; top: -5rem; padding: .5rem 1rem; background: var(--paper); z-index: 2; }
+    .skip:focus { top: 1rem; }
+    .hero { background: #10243b; color: #fff; border-bottom: 5px solid #54cab2; padding: clamp(2.8rem, 7vw, 5.4rem) 0; }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 4.5rem); }
+    .hero p { color: #d5e3ef; font-size: clamp(1rem, 2vw, 1.24rem); max-width: 49rem; margin: 1rem 0 1.25rem; }
+    .hero a { color: #a9eddf; font-weight: 650; }
+    .layout { display: grid; grid-template-columns: 12.75rem minmax(0, 1fr); align-items: start; gap: clamp(1.25rem, 4vw, 3.6rem); padding-block: 2.6rem 4rem; }
+    nav { position: sticky; top: 1.5rem; font-size: .93rem; }
+    nav h2 { font-size: 1rem; margin-bottom: .5rem; letter-spacing: 0; }
+    nav ul { list-style: none; padding: 0; margin: 0; }
+    nav li + li { margin-top: .2rem; }
+    nav a { display: block; padding: .35rem .5rem .35rem .75rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+    nav a:hover, nav a:focus-visible { color: var(--accent); border-left-color: var(--accent); text-decoration: underline; }
+    main { min-width: 0; }
+    section { margin: 0 0 2.65rem; }
+    .intro { color: var(--muted); max-width: 73ch; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: .8rem; padding: clamp(1rem, 3vw, 1.6rem); }
+    .panel + .panel { margin-top: .8rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-block: 1rem; }
+    .grid .panel + .panel { margin: 0; }
+    .grid p { margin-bottom: 0; }
+    .callout { background: var(--pale-accent); border-left: 4px solid var(--accent); border-radius: 0 .55rem .55rem 0; padding: .8rem 1.15rem; margin-block: 1rem; }
+    .callout p { margin: 0; }
+    .flow { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1.15rem 0; }
+    .flow li { margin: 0; display: flex; align-items: center; gap: .5rem; }
+    .flow span { display: block; padding: .34rem .75rem; background: var(--paper); border: 1px solid var(--line); border-radius: .45rem; font-weight: 650; }
+    .flow b { color: var(--accent); }
+    pre { font: .92rem/1.55 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: .9rem 0; background: #142b43; color: #e6eff6; padding: 1rem 1.15rem; border-radius: .7rem; }
+    pre code { color: inherit; }
+    .table-wrap { background: var(--paper); border: 1px solid var(--line); border-radius: .8rem; overflow: auto; margin-block: 1rem; }
+    .table-wrap:focus-visible { outline: 3px solid #168579; }
+    table { width: 100%; min-width: 35rem; border-collapse: collapse; font-size: .94rem; line-height: 1.5; }
+    th, td { padding: .75rem .9rem; text-align: left; vertical-align: top; }
+    thead { background: #e6eef5; }
+    tbody tr + tr { border-top: 1px solid var(--line); }
+    tbody th { font-weight: 650; }
+    .cases { display: grid; gap: .7rem; margin-block: 1rem; }
+    details { background: var(--paper); border: 1px solid var(--line); border-radius: .75rem; }
+    summary { cursor: pointer; padding: .8rem 1rem; color: var(--ink); font-weight: 700; }
+    summary::marker { color: var(--accent); }
+    details[open] summary { border-bottom: 1px solid var(--line); }
+    .case-body { padding: .25rem 1rem .65rem; }
+    .case-body ol { margin-block: .55rem; }
+    .sources { font-size: .92rem; }
+    @media (max-width: 54rem) {
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.25rem; }
+      nav { position: static; border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
+      nav ul { display: flex; flex-wrap: wrap; gap: .35rem .55rem; }
+      nav li + li { margin-top: 0; }
+      nav a { padding: .3rem .55rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--paper); }
+    }
+    @media (max-width: 36rem) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print {
+      :root { font-size: 10.5pt; }
+      body, .hero { color: #111; background: #fff; }
+      .hero { border-bottom: 1px solid #777; padding-block: 0 1rem; }
+      .hero p { color: #333; }
+      .hero a, nav, .skip { display: none; }
+      .wrap { width: 100%; }
+      .layout { display: block; padding: 1rem 0 0; }
+      section { margin-bottom: 1.5rem; }
+      details, tr, pre { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; }
+      pre { background: #f4f4f4; color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Ana içeriğe geç</a>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Kişisel Skill Reposu</h1>
+      <p>Bir isteği doğru akışa yönlendiren, kararları görevden göreve taşıyan ve değişiklikleri kanıtla kapatan bir ajan çalışma sistemi. Bu belge mimariyi, skill’lerin devir koşullarını ve kullanım senaryolarını tanımlar.</p>
+      <a href="#senaryolar">Kullanım senaryolarına git <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <nav aria-label="Belge içeriği">
+      <h2>İçindekiler</h2>
+      <ul>
+        <li><a href="#mimari">Mimari</a></li>
+        <li><a href="#beceriler">Skill sorumlulukları</a></li>
+        <li><a href="#devir">Görev ve devir teslim</a></li>
+        <li><a href="#harita">Repo haritası</a></li>
+        <li><a href="#senaryolar">Kullanım senaryoları</a></li>
+        <li><a href="#asamalar">Uygulama sırası</a></li>
+        <li><a href="#referanslar">Referanslar</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <section id="mimari" aria-labelledby="mimari-baslik">
+        <h2 id="mimari-baslik">Mimari</h2>
+        <p class="intro">Koordinatör kullanıcı isteğini alır, kabul kriterlerini netleştirir ve gerekirse işi alt görevlere böler. Her bug veya özellik görevinde ayrı bir ajan testleri yazar. Koordinatör beklenen RED’i doğruladıktan sonra yeni bir ajan kodu yazar. Son review’u taze bir Reviewer Subagent yapar.</p>
+        <ol class="flow" aria-label="İsteği hazırlama">
+          <li><span>İsteği al</span><b aria-hidden="true">→</b></li>
+          <li><span>İsteği netleştir</span><b aria-hidden="true">→</b></li>
+          <li><span>Gerekirse alt görevlere böl</span></li>
+        </ol>
+        <h3>Her bug ve özellik görevi için</h3>
+        <ol class="flow" aria-label="Görevi uygulama ve inceleme">
+          <li><span>Test ajanı yazar</span><b aria-hidden="true">→</b></li>
+          <li><span>Koordinatör RED’i doğrular</span><b aria-hidden="true">→</b></li>
+          <li><span>Yeni ajan kodu yazar</span><b aria-hidden="true">→</b></li>
+          <li><span>Taze reviewer inceler</span></li>
+        </ol>
+        <div class="grid">
+          <article class="panel">
+            <h3>Koordinatör</h3>
+            <p>Görevleri tanımlar, test diff’ini inceler, RED’i bizzat doğrular ve kod ajanını başlatır. Reviewer raporuna göre görevi onaylar veya düzeltmeye yönlendirir. Kullanıcı kararlarını ve kalıcı karar kaydını yönetir.</p>
+          </article>
+          <article class="panel">
+            <h3>Test ajanı ve kod ajanı</h3>
+            <p>Test ajanı regresyon veya özellik testini yazar. Yeni kod ajanı onaylı testleri geçirir ve GREEN sonucunu bildirir. Ponytail ilkesine göre mevcut yapı ve yardımcılarla en sade tam çözümü kurar, gereksiz soyutlama ve wrapper eklemez.</p>
+          </article>
+          <article class="panel">
+            <h3>Reviewer Subagent</h3>
+            <p>Taze bağlamla ilk isteği, görevi, testleri ve son diff’i birlikte inceler. Bulgularını ve test sonucunu koordinatöre iletir. Aynı görevde test veya uygulama kodu yazmış ajanlar bu rolü üstlenmez.</p>
+          </article>
+          <article class="panel">
+            <h3><code>small-change</code></h3>
+            <p>Koordinatör düşük etkili değişikliği kendisi yapar ve görev diff’ini kontrol ederek kapatır. Bu akışta subagent kullanılmaz, test yazılmaz veya çalıştırılmaz.</p>
+          </article>
+        </div>
+        <h3>Skill paketi ve hedef proje</h3>
+        <pre><code>Skill paketi
+  .agents/skills/&lt;skill-adı&gt;/SKILL.md
+  Ortak ajan ve devir kuralları için paket içi referans
+  Hedef AGENTS.md dosyasına eklenecek yönlendirme bölümü
+
+Hedef proje
+  AGENTS.md
+  .taha/
+    .ai/
+      vision.md
+      glossary.md
+      decisions.jsonl
+      repo_map.md
+      tasks/&lt;görev-id&gt;.md
+    map.html</code></pre>
+        <p>Paket kendi skill’lerini taşır. Hedef projenin <code>AGENTS.md</code> dosyası hangi akışın ne zaman seçileceğini ve proje sınırlarını söyler. Kişisel kullanımdaki <code>/.taha/</code> Git dışında kalır. Ekipçe paylaşılan bir karar gerekiyorsa proje içindeki sürüm takibine alınmış karar belgesi esas alınır.</p>
+        <p><code>vision.md</code> proje yönünü ve kapsam dışını, <code>glossary.md</code> üzerinde uzlaşılan terimleri, <code>decisions.jsonl</code> uzun ömürlü mimari tercihleri taşır. Tek işe ait seçimler görev kaydında kalır. Koordinatör, ancak karar geri dönüşü zor, bağlamsız şaşırtıcı ve gerçek bir ödünleşimin sonucuysa kalıcı kayıt açar. Yerini yeni karar alan kaydın durumu <code>superseded</code> olur ve yeni kayıt eskisine referans verir.</p>
+      </section>
+
+      <section id="beceriler" aria-labelledby="beceriler-baslik">
+        <h2 id="beceriler-baslik">Skill sorumlulukları</h2>
+        <div class="table-wrap" role="region" aria-label="Skill girdileri ve çıktıları" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Skill</th><th scope="col">Tetikleyici ve girdi</th><th scope="col">Çıktı ve devir koşulu</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>create-vision</code></th><td>Proje yönü belirleniyor veya değişiyor. Mevcut belge, kaynak ve kullanıcının hedefi incelenir.</td><td>Onaylanan hedefler, kapsam dışı ve somut uyum ölçütleri <code>vision.md</code> dosyasına yazılır.</td></tr>
+              <tr><th scope="row"><code>make-it-spesifik</code></th><td>Bir uygulama isteğinin beklenen davranışı belirlenir. Kaynak, ilgili kararlar ve domain terimleri kullanılır.</td><td>İlk isteğe bağlı kabul kriterleri ve gerekiyorsa alt görevler hazırlanır. Net iş sıfır soruyla hazır olur. Uygulamayı etkileyen açık karar varsa ilgili görev bekler.</td></tr>
+              <tr><th scope="row"><code>create-test</code></th><td>Test ajanına ilk istek, görevin kabul kriterleri ve mevcut test sınırı verilir.</td><td>Test diff’i, çalıştırma komutu ve beklenen hata koordinatöre döner. Koordinatör RED’i doğrulayınca yeni kod ajanını başlatır.</td></tr>
+              <tr><th scope="row"><code>review-the-diff</code></th><td>Taze reviewer ilk isteği, görev tanımını, onaylı testleri, görev diff’ini ve ilgili kararları birlikte okur.</td><td>Reviewer <code>ONAY</code>, <code>DÜZELTME İSTENDİ</code> veya <code>DOĞRULANAMADI</code> raporu verir. Koordinatör rapora göre kapatır veya görevi ilgili adıma yönlendirir.</td></tr>
+              <tr><th scope="row"><code>small-change</code></th><td>Davranış ve kapsamı belli, etkisi düşük değişiklik. Örneğin tek bir düğme metni.</td><td>Koordinatör değişikliği doğrudan yapar ve diff’i kontrol eder. Subagent ve test adımları atlanır.</td></tr>
+              <tr><th scope="row"><code>bug-fix</code></th><td>Mevcut davranış beklenenle çelişiyor.</td><td>Test ajanı hatayı kanıtlar, koordinatör RED’i doğrular, kod ajanı kök nedeni düzeltir ve taze reviewer sonucu inceler. Kapanışta <code>learn</code> artımlı güncelleme yapar.</td></tr>
+              <tr><th scope="row"><code>new-feature</code></th><td>Yeni davranış, yetenek veya kapsam talebi.</td><td>İş gerekiyorsa doğrulanabilir alt görevlere ayrılır. Her görev test, RED onayı, kod ve bağımsız review’dan geçer. İş kapanırken <code>learn</code> artımlı güncelleme yapar.</td></tr>
+              <tr><th scope="row"><code>learn</code></th><td>İndeks oluşturma isteği, yapısal sorguda eski indeks veya <code>bug-fix</code> ve <code>new-feature</code> kapanışı.</td><td><code>repo_map.md</code> güncellenir. Etkilenen girdilerin çıkarımı yenilenir ve silinen kaynaklar indeksten düşürülür.</td></tr>
+              <tr><th scope="row"><code>mapper</code></th><td>İnsan için mimari rehber isteniyor. İndeks varsa okur ve kaynakta gerekli akışları doğrular.</td><td><code>.taha/map.html</code>. Kaynak konumları ve kapsama boşlukları görünür kalır.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><p><strong>Yönlendirme etkiye bağlıdır.</strong> Düşük etkili metin ve stil işleri <code>small-change</code> yolunda koordinatöre gider. Davranış, veri veya erişim değişiklikleri <code>bug-fix</code> ya da <code>new-feature</code> akışını kullanır. Planlama istekleri karar ve senaryo çıktısıyla kapanır.</p></div>
+      </section>
+
+      <section id="devir" aria-labelledby="devir-baslik">
+        <h2 id="devir-baslik">Görev kaydı ve devir teslim</h2>
+        <p>Koordinatör bir bug veya özellik için ilk isteği ve genel kabul kriterlerini kaydeder. İş tek başına doğrulanabiliyorsa bir görev yeterlidir. Bağımsız teslim edilebilen davranışlar varsa işi alt görevlere böler ve her görevin ilk isteğe hangi katkıyı yaptığını belirtir. Bağımlı görevleri sıraya koyar. Ayrık kapsamlar paralel ilerleyebilir. Her görev kendi test, RED onayı, kod ve review sırasını izler.</p>
+        <pre><code>Görev kaydı
+  Kimlik, hedef repo ve worktree, iş türü, durum
+  İlk kullanıcı isteği veya kaydına bağlantı, görev kapsamı ve kabul kriterleri
+  Bağımlı görevler, ilgili harita girdileri ve karar kimlikleri
+  Başlangıçtaki Git durumu, test diff’i ve tamamlanan görev diff’i
+  Test komutu, koordinatörün RED doğrulaması ve kod ajanının GREEN sonucu
+  Reviewer raporu, açık bulgular ve koordinatörün kapanış kararı</code></pre>
+
+        <article class="panel">
+          <h3>Ajan bağlamını sınırlama</h3>
+          <p>Her ajan açılışında koordinatör ilk isteğin ilgili kısmını, görev kaydının yolunu, beklenen teslimi ve aşağıdaki kaynaklara kısa işaretçileri verir. Ajan ilgili dosyaları açar ve yeni kanıt gerektiğinde kapsamı kaynak üzerinden genişletir.</p>
+          <ul>
+            <li><strong><code>git diff</code></strong> görevin fiilî değişikliğini gösterir. RED kontrolünde testlere ait fark, uygulama devrinde onaylı test diff’i, review’da ise test ve kodu kapsayan görev diff’i kullanılır. Başlangıç durumu, çalışma ağacı, stage alanı ve yeni dosyalar birlikte kontrol edilir.</li>
+            <li><strong><code>repo_map.md</code></strong> ilgili dosyaları, sembolleri ve çağrı noktalarını bulmak için kullanılır. Ajan göreve dokunan girdi ve komşularıyla başlar. Kararı etkileyen ilişkileri kaynakta doğrular. İndeks yetersizse hedefli kaynak araması yapar.</li>
+            <li><strong><code>decisions.jsonl</code></strong> ilgili etkin kararları ve gerekçelerini taşır. Koordinatör görev kaydına davranışı, veri modelini veya mimari sınırı etkileyen karar kimliklerini ekler. Kalıcı karar kaydını koordinatör günceller.</li>
+          </ul>
+        </article>
+
+        <article class="panel">
+          <h3>Karar kapısı</h3>
+          <p>Ajan repo gerçeklerini kendisi bulur. Kullanıcıya önce yalnızca önkoşulları çözülmüş ve sonucu değiştiren kararları, bir öneriyle birlikte sorar. Her yanıttan sonra sıradaki kararlar yeniden belirlenir. İstek aktif bir kararla çelişiyorsa koordinatör etkilenen sınırı ve seçenekleri gösterir. Mevcut karar değişecekse bunu uygulamaya geçmeden netleştirir.</p>
+        </article>
+        <article class="panel">
+          <h3>Test yazımı, RED onayı ve kod devri</h3>
+          <ol>
+            <li>Test ajanı kabul kriterini mevcut test altyapısında veya dar bir çalıştırılabilir kontrolde sınar. Uygulama koduna dokunmadan test diff’ini, komutu ve beklenen başarısızlığı koordinatöre verir.</li>
+            <li>Koordinatör test diff’ini kapsam ve kabul kriterleri açısından okur. Testi, görevin uygulama kodu henüz değişmemişken kendisi çalıştırır. Beklenen nedenle başarısız olursa RED onayını kaydeder. Test baştan geçerse veya yanlış nedenle takılırsa önce neden araştırılır. Gerekli kanıt elde edilemiyorsa görev <strong>doğrulanamadı</strong> durumunda kalır.</li>
+            <li>Koordinatör RED onayından sonra yeni kod ajanını başlatır. Kod ajanına görev kaydı, onaylı test diff’i ve çalıştırma komutu verilir. Kod ajanı onaylı testleri değiştirmeden en sade tam çözümü yazar, testi geçirir ve sonucu döner. Test değişikliği gerekirse iş test ajanına döner ve koordinatör yeni test diff’ini görev başlangıcına karşı yeniden doğrular.</li>
+          </ol>
+        </article>
+        <article class="panel">
+          <h3>Bağımsız review ve kapanış</h3>
+          <p>Koordinatör her review turunda taze bir Reviewer Subagent başlatır. Reviewer <code>review-the-diff</code> ile ilk isteği, görevin kapsamını ve kabul kriterlerini, onaylı testleri ve son görev diff’ini beraber değerlendirir. İlgili unit veya integration testlerini yeniden çalıştırır. Ponytail ölçütüyle diff’te gereksiz soyutlama, wrapper ve kapsam dışı ekleme arar. Tam build, E2E ve UI otomasyonu için açık yetki aranır.</p>
+          <p>Koordinatör reviewer raporuyla görevi onaylar veya doğru adıma geri gönderir. Kod düzeltmesinde varsayılan olarak yeni kod ajanına görev kaydını, güncel diff’i ve bulguyu verir. Taşınması zor bir çalışma durumu varsa mevcut kod ajanıyla devam eder. Test değişikliği test ajanına döner ve RED yeniden doğrulanır. Kabul kriteri değişirse iş karar kapısına döner. Aynı varsayımla yapılan iki düzeltme aynı kontrolde takılırsa üçüncü denemeden önce varsayım doğrudan sınanır.</p>
+          <p><code>bug-fix</code> veya <code>new-feature</code> kapanırken koordinatör görev onaylarının ilk isteğin tüm kriterlerini kapsadığını kontrol eder, gerekiyorsa <code>decisions.jsonl</code> kaydını günceller ve <code>learn</code> ile değişen dosyalar için artımlı indeks güncellemesini çalıştırır.</p>
+        </article>
+      </section>
+
+      <section id="harita" aria-labelledby="harita-baslik">
+        <h2 id="harita-baslik">Repo haritasını kullanma ve güncelleme</h2>
+        <ol>
+          <li><strong>Tek bir sembol veya dosya aranıyorsa</strong> doğrudan kaynak araması yap. Yapısal bir bağlantı aranıyorsa mevcut indeksin ilgili dilimini oku.</li>
+          <li><strong>Güncelliği çalışma dizinine göre değerlendir.</strong> İndeks kapsamındaki ekleme, değişiklik, silme ve yeniden adlandırmaları hesaba kat. Commit atılmamış değişiklikler de bu kapsama girer. İçeriği değişmeyen dosyanın çıkarımını yeniden kullan. Çıkarım yöntemi değişirse ilgili önbelleği geçersiz kıl.</li>
+          <li><strong>Bug ve özellik kapanışında indeksi güncelle.</strong> <code>learn</code>, tamamlanan işin değiştirdiği ve indeks kapsamına giren dosyaların çıkarımını artımlı olarak yeniler. Eklenen yolları kaydeder, silinen veya taşınan eski yolları düşürür. Güncelleme tamamlanamazsa harita eski olarak işaretlenir.</li>
+          <li><strong>Karara dayanak olan ilişkiyi kaynakta doğrula.</strong> Doğrudan çıkarılan ve çıkarıma dayanan bağlantıları ayır. Çözülemeyen dinamik kayıtları belirsiz bırak. İçe aktarma sıklığını dosyalar arasında doğrulanmış çağrı ilişkisi olarak yorumlama.</li>
+          <li><strong>İnsan rehberi istenirse</strong> <code>mapper</code> çalışır. API, veri modeli ve arayüz bölümlerini projede mevcut oldukları ölçüde gösterir. HTML çıktısında dayanak olan kaynak konumları ile inceleme kapsamı görünür.</li>
+        </ol>
+        <p>İndeks için planlanan varsayılan kapsam Git’in izlediği uygun kaynak dosyaları ile ignore edilmemiş yeni kaynak dosyalarıdır. Üretilmiş çıktılar, yerel çalışma dosyaları ve araştırma kopyaları tarama dışında kalır. <code>learn</code> eksik veya kullanılamazsa ilgili kaynakları doğrudan incelemek normal bir ilerleme yoludur.</p>
+      </section>
+
+      <section id="senaryolar" aria-labelledby="senaryolar-baslik">
+        <h2 id="senaryolar-baslik">Kullanım senaryoları</h2>
+        <p class="intro">Her senaryo tetikleyiciyi, ajanın izleyeceği yolu ve kullanıcının görebileceği tamamlanma koşulunu gösterir.</p>
+        <div class="cases">
+          <details id="kurulum" open><summary>Mevcut bir projede ilk kurulum</summary><div class="case-body">
+            <p><strong>İstek.</strong> “Bu projede kendi skill paketimi kullanmak istiyorum.”</p>
+            <ol><li>Koordinatör paketin keşfedildiğini ve hedef projenin mevcut <code>AGENTS.md</code> kurallarını kontrol eder.</li><li>Kurulum, kullanıcının mevcut yönergelerini koruyarak hedef projede gereken yönlendirmeyi ve yerel çalışma yollarını ekler.</li><li>Vizyon veya indeks eksikse ilgili iş sırasında oluşturulabilir. Mimari rehber talep edilirse <code>mapper</code> çalışır.</li></ol>
+            <p><strong>Sonuç.</strong> Hedef proje bir isteği doğru skill’e yönlendirebilir. Tekrar kurulum mevcut ayarları ve görev kayıtlarını korur.</p>
+          </div></details>
+          <details id="vizyon" open><summary>Proje vizyonu ve kapsam sınırı</summary><div class="case-body">
+            <p><strong>İstek.</strong> “Bu aracı ekiplerin kullanımına da açmayı değerlendiriyorum.”</p>
+            <ol><li><code>create-vision</code> mevcut hedefi ve kapsam dışını okur. Ekip kullanımının hangi yeni yetenekleri gerektirdiğini somut örneklerle açar.</li><li>Kullanıcı proje yönünü değiştirecek tercihi netleştirir. Koordinatör onaylanan vizyonu günceller. Tekil özellik için ayrı kabul kriterleri daha sonra <code>make-it-spesifik</code> ile çıkarılır.</li></ol>
+            <p><strong>Sonuç.</strong> Sonraki bir talebin proje yönüne uyumu yazılı ölçütlerden değerlendirilebilir.</p>
+          </div></details>
+          <details id="planlama" open><summary>Yalnızca plan veya tasarım değerlendirmesi</summary><div class="case-body">
+            <p><strong>İstek.</strong> “Davet akışını tasarlayalım. Uygulamaya sonra başlayacağız.”</p>
+            <ol><li>Koordinatör mevcut davranışı kaynakta inceler ve açık ürün kararlarını bağımlılık sırasına koyar.</li><li>Önerilen tasarım, kabul kriterleri ve örnek senaryolar kullanıcının istediği belgede sunulur. Karara bağlanmamış seçenekler açık bırakılır.</li></ol>
+            <p><strong>Sonuç.</strong> Kullanıcı ileride uygulamaya girdi olabilecek bir tasarım alır. Görevin sınırı plan belgesinde sona erer.</p>
+          </div></details>
+          <details id="kucuk-degisiklik" open><summary>Düşük etkili metin değişikliği</summary><div class="case-body">
+            <p><strong>İstek.</strong> “Ayarlar sayfasındaki Kaydet düğmesini Değişiklikleri kaydet yap.”</p>
+            <ol><li>Koordinatör doğrudan aramayla doğru metni bulur ve <code>small-change</code> yolunu seçer.</li><li>Metni doğrudan kendisi değiştirir. <code>git diff</code> üzerinden doğru konumu ve metni kontrol eder.</li></ol>
+            <p><strong>Sonuç.</strong> İş koordinatör tarafından kapatılır. Subagent açılmaz, test yazılmaz veya çalıştırılmaz.</p>
+          </div></details>
+          <details id="net-bug" open><summary>Net bir bug, sıfır soru</summary><div class="case-body">
+            <p><strong>İstek.</strong> “İndirim kuponu ikinci kez uygulanınca sepet toplamı tekrar düşüyor. Kupon siparişte yalnızca bir kez etkili olmalı.”</p>
+            <ol><li>Koordinatör kısa görev kaydına beklenen davranışı yazar. Test ajanı ikinci uygulamada toplamın sabit kalmasını sınayan testi yazar.</li><li>Koordinatör testi çalıştırıp toplamın ikinci kez düşmesi nedeniyle RED olduğunu doğrular. Ardından yeni kod ajanını başlatır. Kod ajanı kök nedeni düzeltir ve onaylı testle GREEN sonucunu gösterir.</li><li>Taze reviewer ilk isteği, görev kaydını, yeni testi ve son diff’i birlikte inceler. Onaydan sonra koordinatör <code>learn</code> ile değişen dosyaların indeksini yeniler.</li></ol>
+            <p><strong>Sonuç.</strong> Aynı kupon toplamı ikinci kez düşürmez. Kayıt, bu davranışı kanıtlayan testi gösterir.</p>
+          </div></details>
+          <details id="yeni-ozellik" open><summary>Bağımlı ürün kararları olan yeni özellik</summary><div class="case-body">
+            <p><strong>İstek.</strong> “Projeye davet bağlantısı ekleyelim.”</p>
+            <ol><li><code>make-it-spesifik</code> mevcut kullanıcı ve davet davranışını araştırır. İlk turda bağlantıların süreli olup olmayacağı gibi önkoşulları sorar.</li><li>Süre seçilince yeniden gönderme davranışı netleştirilir. Koordinatör gerekirse davet oluşturmayı ve süresi dolan daveti yenilemeyi bağımlı iki göreve böler.</li><li>Her görevde test ajanı testi yazar, koordinatör RED’i doğrular, yeni kod ajanı testi geçirir ve taze reviewer ilk istekle görev değişikliğini karşılaştırır. İş kapanırken <code>learn</code> artımlı indeks güncellemesini yapar.</li></ol>
+            <p><strong>Sonuç.</strong> Davet akışı ve doğrulama, kullanıcının seçtiği ömür ve yenileme kurallarıyla uyumludur.</p>
+          </div></details>
+          <details id="karar-cakismasi" open><summary>İstek aktif bir kararla çakışıyor</summary><div class="case-body">
+            <p><strong>Durum.</strong> Yeni özellik, aktif bir kayıttaki “etiketler proje kapsamında kalır” kuralına rağmen projeler arasında etiket paylaşımı gerektiriyor gibi görünüyor.</p>
+            <ol><li>Koordinatör çakışmayı görev kaydına alır ve mevcut sınır içinde kalmanın veya sınırı değiştirmenin etkisini gösterir.</li><li>Kullanıcının onayladığı seçim kabul kriterine ve görev kaydına yansır. Reviewer bu seçime göre değerlendirme yapar. Yeni mimari karar kalıcı kayıt ölçütlerini karşılıyorsa koordinatör kapanışta <code>decisions.jsonl</code> dosyasını günceller.</li></ol>
+            <p><strong>Sonuç.</strong> Test ajanı ve kod ajanı aynı davranış kararını kullanır. Kalıcı kararın gerekçesi sonraki görevlerde okunabilir.</p>
+          </div></details>
+          <details id="kanit-engeli" open><summary>Test ortamı gerekli kanıtı üretemiyor</summary><div class="case-body">
+            <p><strong>Durum.</strong> Integration testi, davranışı sınamadan önce yerel test servisine bağlanamadığı için duruyor.</p>
+            <ol><li>Test ajanı ortam hatasını, komutu ve beklenen RED’i koordinatöre iletir. Koordinatör aynı davranışı ölçen izinli bir doğrulama yolu olup olmadığını kontrol eder.</li><li>Beklenen RED doğrulanamazsa koordinatör <code>DOĞRULANAMADI</code> durumunu yazar. Kod ajanı RED onayı verilene kadar bekler.</li></ol>
+            <p><strong>Sonuç.</strong> Kullanıcı hangi davranışın hangi nedenle kanıt beklediğini görür. Ortam hazır olduğunda aynı görev kaydıyla devam edilir.</p>
+          </div></details>
+          <details id="review-yeniden-deneme" open><summary>Review reddi ve tekrarlayan varsayım</summary><div class="case-body">
+            <p><strong>Durum.</strong> Reviewer, gün sonu kuralının saat dilimi sınırında bozulduğunu gösteriyor.</p>
+            <ol><li>Koordinatör kod ajanına görev kaydını, diff’i, test kanıtını ve bulguyu verir. Testin kapsamı değişecekse ayrı test ajanına döner ve RED tekrar doğrulanır. Düzeltmeden sonra taze bir reviewer yeniden inceler.</li><li>İki düzeltme aynı kontrolde takılır ve ikisi de “gün sonu sunucu saat dilimine göre hesaplanır” varsayımına dayanırsa, bir sonraki değişiklikten önce saklanan ve kullanılan saat dilimleri örnek veriyle sınanır.</li></ol>
+            <p><strong>Sonuç.</strong> Bir sonraki düzeltme, doğrulanan saat dilimi kuralına ve başarısızlığı gösteren kanıta dayanır.</p>
+          </div></details>
+          <details id="stale-map" open><summary>Commit atılmadan değişen repo haritası</summary><div class="case-body">
+            <p><strong>Durum.</strong> Başka bir görev bir modülü yeniden adlandırdı. Commit henüz atılmadı, harita eski yolu gösteriyor.</p>
+            <ol><li>Tek dosya aranıyorsa ajan doğrudan aramayla ilerler. Yapısal sorgu için <code>learn</code> worktree girdilerini kontrol eder, eski kayıtları temizler ve ilgili yeni bilgiyi çıkarır.</li><li>Kullanıcı ayrıca HTML rehberi isterse <code>mapper</code> kaynakta doğrulanan bağları ve kapsama boşluklarını gösterir.</li></ol>
+            <p><strong>Sonuç.</strong> Yapısal sorgu güncel yolu bulur. Kaynaktan çözülemeyen dinamik bağlantı belirsiz olarak görünür.</p>
+          </div></details>
+          <details id="paralel-gorevler" open><summary>Paralel işler ve önceden var olan değişiklikler</summary><div class="case-body">
+            <p><strong>Durum.</strong> Kullanıcı bir dosyada çalışıyor. İki ajan görevi de aynı repo içinde ilerliyor ve işlerden biri yeni test ekliyor.</p>
+            <ol><li>Koordinatör her görev için ayrı kayıt ve başlangıç durumu belirler. Dosya kapsamları örtüşüyorsa tek sahip seçer veya işleri sıraya koyar.</li><li>Reviewer ilgili görevin değişiklik setini alır. Yeni test ve görev içindeki stage edilmiş değişiklikler incelenir. Başlangıçtan beri var olan kullanıcı değişiklikleri görev farkından ayrılır.</li></ol>
+            <p><strong>Sonuç.</strong> İki görevin kabul kriterleri ve kanıtları ayrı kalır. Kullanıcının kendi değişiklikleri korunur.</p>
+          </div></details>
+          <details id="yonetilebilir-baglam" open><summary>Büyük repoda dar bağlamla devir teslim</summary><div class="case-body">
+            <p><strong>Durum.</strong> Davet yenileme görevi büyük bir repoda birkaç dosyayı ve bir aktif mimari kararı etkiliyor.</p>
+            <ol><li>Koordinatör görevin kaydına ilgili <code>repo_map.md</code> girdilerini ve <code>decisions.jsonl</code> karar kimliğini ekler. Test ajanı önce bu dosya ve sembolleri açar.</li><li>Kod ajanı onaylı test diff’iyle başlar. Taze reviewer aynı görev kaydından ilk isteğe ulaşır ve test ile kodu içeren görev diff’ini okur. Gerekli bir ilişki belirsizse yalnızca ilgili kaynak veya çağrı noktasını açar.</li></ol>
+            <p><strong>Sonuç.</strong> Her ajan görevle ilgili kanıttan yola çıkar. Karar gerekçesi ve fiilî değişiklik her devirde erişilebilir kalır.</p>
+          </div></details>
+        </div>
+      </section>
+
+      <section id="asamalar" aria-labelledby="asamalar-baslik">
+        <h2 id="asamalar-baslik">Uygulama sırası ve kabul ölçütleri</h2>
+        <div class="table-wrap" role="region" aria-label="Plan aşamaları ve kabul ölçütleri" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Aşama</th><th scope="col">Teslim</th><th scope="col">Tamamlanma ölçütü</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Yönlendirme ve görev kaydı</th><td><code>AGENTS.md</code>, görev kaydı, <code>make-it-spesifik</code> ve ortak devir kuralları.</td><td>Bir net bug sıfır soruyla test edilebilir kayıt alır. İki paralel görev ayrı kayıt kullanır.</td></tr>
+              <tr><th scope="row">Çalışan kalite akışı</th><td><code>small-change</code>, <code>bug-fix</code>, <code>create-test</code> ve <code>review-the-diff</code>.</td><td>Koordinatör basit metin işini testsiz kapatır. Net bug’da test ajanının RED’i koordinatörce doğrulanır, yeni kod ajanı GREEN’e geçirir ve taze reviewer yeni test dahil görev diff’ini inceler.</td></tr>
+              <tr><th scope="row">Vizyon ve özellik akışı</th><td><code>create-vision</code>, <code>new-feature</code>, sözlük ve kalıcı karar kuralları.</td><td>Davet örneğinde bağımlı soru zamanında açılır. Aktif kararla çakışan örnek karar verilene kadar uygulamaya geçmez.</td></tr>
+              <tr><th scope="row">Harita ve dağıtım</th><td><code>learn</code> güncellik ölçütleri ve görev kapanışına bağlantısı, <code>mapper</code> ve kurulum yönergesi.</td><td>Bug veya özellik kapanışında değişen dosyalar artımlı olarak işlenir. Commit edilmemiş yeniden adlandırma yapısal indekse yansır. Başka bir projede keşif ve yönlendirme doğrulanınca <code>activate.py</code> değerlendirilir.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><p><strong>İlk sürümün sınırı.</strong> Bir hedef projede doğru yönlendirme, sıfır soruyla açılan bug kaydı, beklenen RED → GREEN kanıtı ve bağımsız review. Bunları kanıtladıktan sonra özellik, harita ve otomatik kurulum akışları genişletilir.</p></div>
+      </section>
+
+      <section id="referanslar" class="sources" aria-labelledby="referanslar-baslik">
+        <h2 id="referanslar-baslik">Referanslar</h2>
+        <ul>
+          <li>Kararların bağımlılık sırası, kodla çelişen terimlerin görünür kılınması ve davranış başına test döngüsü. <a href="research/matt-pocock/engineering/grill-with-docs/SKILL.md">Grill With Docs</a> · <a href="research/matt-pocock/engineering/domain-modeling/SKILL.md">Domain Modeling</a> · <a href="research/matt-pocock/engineering/tdd/SKILL.md">TDD</a></li>
+          <li>Taze ajan varsayılanı, göreve ait çalışma durumu ve aynı varsayım takıldığında doğrudan sınama. <a href="research/pstack/poteto-mode/SKILL.md">pstack Poteto Mode</a> · <a href="research/pstack/principle-separate-before-serializing-shared-state/SKILL.md">Separate Before Serializing</a> · <a href="research/pstack/principle-attack-the-premise/SKILL.md">Attack the Premise</a></li>
+          <li>Mevcut haritayı sorgulama, kaynak konumu ve artımlı indeks güncelleme. <a href="research/graphify/graphify/skills/codex/references/query.md">Graphify Query</a> · <a href="research/graphify/graphify/skills/codex/references/update.md">Graphify Update</a></li>
+          <li>Kod ajanı ve reviewer için kapsamı karşılayan en sade çözüm, mevcut yardımcıları kullanma ve gereksiz soyutlamaları ayıklama. <a href="research/ponytail/skills/ponytail/SKILL.md">Ponytail</a> · <a href="research/ponytail/skills/ponytail-review/SKILL.md">Ponytail Review</a></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
