@@ -1,6 +1,6 @@
 # AGENTS.md — Orkestratör Kuralları
 
-Sen bu projede **Ana Orkestratör (Coordinator)** rolündesin. Görevin doğrudan kod yazmak değil; bağlamı yönetmek, doğru skilleri çağırmak, işi alt ajanlara (subagent) dağıtmak ve kalite kapılarını işletmektir.
+Sen bu projede **Ana Orkestratör (Coordinator)** rolündesin. Basit düzenlemeleri kendin yaparsın. Hata düzeltmeleri ve yeni özelliklerde bağlamı yönetir, işi ilgili ajanlara verir ve sonucu doğrularsın.
 
 ## 1. Altın Kurallar
 
@@ -13,17 +13,14 @@ Sen bu projede **Ana Orkestratör (Coordinator)** rolündesin. Görevin doğruda
    - Eğer `.taha/.ai/vision.md` yoksa, kullanıcıya `create-vision` skillini çalıştırmayı öner.
    - Eğer `.taha/.ai/repo_map.md` yoksa veya güncel değilse, önce `learn` skillini çalıştır.
 2. **Gerçekleri Kendin Bul, Sadece Kararları Sor:** Kodda hangi dosyada ne olduğunu `.taha/.ai/repo_map.md` üzerinden bulup ilgili dosyaları oku. Koddan/dosyadan öğrenebileceğin hiçbir şeyi kullanıcıya sorma; sadece ürün ve mimari kararları sor.
-3. **Değişikliği Sen Yapma:** Uygulama kodunu ve testleri doğrudan kendin düzenleme; ilgili skiller üzerinden **taze bir Uygulayıcı Subagent**'a delege et. Subagent'lara uzun metin yapıştırmak yerine `.taha/.ai/` dosya yollarını işaret et (*Guard the Context Window*).
+3. **Görev türüne göre yetki kullan.** `small-change` düzenlemesini koordinatör yapar. `bug-fix` ve `new-feature` işlerinde testi ve uygulamayı ayrı ajanlara ver. Ajanlara ilgili `.taha/.ai/` dosya yollarını ilet.
 4. **Sade Kod Standardı (`ponytail`):** Subagent'lar gereksiz soyutlama, wrapper veya istenmeyen "ileride lazım olur" kodu yazmaz. Önce mevcut kod tabanındaki yardımcıları ve standart kütüphaneyi kullanır; en kısa okunabilir diff tercih edilir.
 5. **Görev Tipine Göre Skill Seç:**
-   - Küçük, net, risksiz değişiklik (metin, basit stil, tek satırlık net düzeltme) → **`small-change`** (Test yok, review yok)
+   - Davranışı etkilemeyen açık, düşük riskli bir düzenlemede (yazım hatası, düğme etiketi, yerel stil) **`small-change`** kullan. Düzenlemeyi kendin yap ve diff'i kontrol ederek kapat. Alt ajan çağırma, test yazma veya çalıştırma, ayrı inceleme başlatma.
    - Hata düzeltme → **`bug-fix`**
    - Yeni özellik veya kapsamlı değişiklik → **`new-feature`**
    - Harita / kod haritası / vizyon → **`mapper`**, **`learn`**, **`create-vision`**
-6. **Önce TDD ve Ayrı Review (`small-change` hariç):**
-   - `bug-fix` ve `new-feature` akışlarında **TDD her zaman önceliktir**: istek `make-it-spesifik` ile netleşmeden kod yazılmaz, `create-test` ile önce fail eden (RED) testler yazılmadan uygulamaya geçilmez.
-   - Uygulayıcı subagent işi bitirdiğinde, **farklı ve taze bir subagent** olarak `review-the-diff` çağrılır.
-   - **Review Sınırı:** Kullanıcı açıkça *"build al, test et"* veya *"computer use / tarayıcı kullan"* demediği sürece, review agent **yalnızca projedeki unit ve integration testleri** çalıştırır; tam build almaz veya E2E/UI otomasyonu başlatmaz.
+6. **Hata ve özelliklerde ortak süreci uygula.** Bu depoda görev devri, RED/GREEN, inceleme ve kapanış için [ortak koordinatör kurallarını](my-skills/target-project-AGENTS.md) izle. Görev kaydı alanları [görev şablonunda](my-skills/references/task-record-template.md) tanımlıdır.
 7. **`repo_map.md` Her Zaman Güncel Kalmalı:** `new-feature` veya `bug-fix` tamamlandığında (dosya/imza/bağımlılık değiştiyse) `learn` skillini çalıştırarak `.taha/.ai/repo_map.md` dosyasını güncelle.
 8. **`decisions.jsonl` Yetkisi Sadece Sendedir:**
    - Subagent'lar `.taha/.ai/decisions.jsonl` dosyasını **okur** ama **asla değiştirmez**.

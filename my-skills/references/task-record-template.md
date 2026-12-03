@@ -27,6 +27,7 @@
 - **Staged and unstaged changes:** [List paths and note existing user changes.]
 - **Untracked files:** [List paths, including user files.]
 - **Task-diff boundary:** [How this task's changes will be separated from the baseline.]
+- **Restorable task-start baseline:** [Commit or local snapshot reference, relevant inputs it covers, and any local differences needed to reproduce the starting state.]
 
 ## Test preparation and coordinator RED approval
 
@@ -57,6 +58,7 @@
 - **Tests run by reviewer:** [Relevant unit or integration commands and results, or why none applied or could run.]
 - **Review status:** [`ONAY`, `DÜZELTME İSTENDİ`, or `DOĞRULANAMADI`.]
 - **Findings:** [Finding, path, evidence, and disposition for each. Use `None` when there are no findings.]
+- **Revised-test evidence, per applicable round:** [Test revision and baseline reference. Record the isolated baseline command and observed RED, then the current implementation command and observed GREEN for the same test. If verification failed, record the blocker and status.]
 - **Corrections and re-review:** [Changes, fresh reviewer report, and result, or `None`.]
 
 ## Closure

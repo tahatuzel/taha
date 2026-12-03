@@ -1,0 +1,13 @@
+claude code'u hala dümdüz kullanıyorsanız bi tur göz atın. güncel claude code harness yapılandırmamdan bahsedeyim. çoğumuz modeli kullanıp harness'i hiç ellemiyor.
+
+CLAUDE.md'yi kısa tutun, uzadıkça model saçmalıyor. bitti listesini de oraya yazın, agent işi neye göre bitirdiğini bilsin. listeyi ölçülebilir yazın, testler geçiyor, build temiz gibi.
+
+agents/ altına ayrı bi reviewer koyun. kodu yazan agent kendi hatasını pek görmüyor, başka bi agent'a baktırınca yakalıyor.
+
+hooks/ ile test ve lint her değişiklikten sonra kendi koşsun. agent'a hatırlatmakla uğraşmayın.
+
+mcp'de claude in chrome ve playwright bağlı, agent gerçek tarayıcıda açıp test ediyor. bu aralar ek olarak cli-anything'i ihtiyaç halinde kullanıyorum. bi deneyin.
+
+skill'leri işe göre açın, hepsini birden yüklemeyin.
+
+eval'i de agent'a yazdırmayın, kendisi yazdığı için kendisine kıyak geçiyor.
