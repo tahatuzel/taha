@@ -1,33 +1,26 @@
 ---
 name: create-test
-description: "Use when a coordinator assigns a bug fix or feature with a recorded user request and acceptance criteria, and a test-only change must be prepared before implementation."
+description: Write and run specification-driven automated tests as a standalone task. Use for test-only requests before or after implementation, including requests to verify a plan's Test Spec and Acceptance Criteria. Skip when the user asks to implement or fix production behavior as part of the same task.
 ---
 
-# Create Test
+# Create Tests
 
-Prepare the smallest test-only change that expresses one assigned behavior. The test author supplies the test diff, focused command, and predicted failure; the coordinator owns the RED gate. Application code stays unchanged until the coordinator confirms the test diff and independently verifies the expected failure.
+Use English for all user communication.
 
-## Inputs
+Treat this as an independent v1 test-writing pass. Limit edits to relevant tests and their fixtures or helpers. Keep production code, project plans, and decision records unchanged. Leave any next skill invocation to the user.
 
-Use the task brief as the source of truth. Read the original user request, the assigned task and its acceptance criteria, and the relevant repository map, decisions, and domain terms when provided. Resolve file paths and test conventions from the repository. If the expected behavior is materially ambiguous or conflicts with an active decision, stop and report the specific gap to the coordinator; do not invent product behavior.
+## Derive the cases
 
-## Workflow
+1. Find the relevant plan under `.taha/.ai/plans/` when available. Use the selected part for split plans. Read its **Test Spec** and **Acceptance Criteria**, and consult relevant entries in `.taha/.ai/decisions.json` using the plan's `decision_ids` when present. Use the user's request for any missing plan or decision context.
+2. Read the applicable project `AGENTS.md` for the test framework, placement, and commands. Use nearby tests and existing runner configuration to resolve unspecified conventions. Use existing fixtures and helpers when they support the cases.
+3. Translate the expected behavior into inputs, conditions, and observable outcomes before examining any implementation. Base expectations on the specification and user request. Consult public signatures or contracts only as needed to call the supported entry point. Ask about conflicts or omissions that materially change an expected result.
+4. Cover each specified scenario and acceptance criterion that can be expressed as an automated behavior check. Use direct checks for criteria such as a required build. Derive expected values independently of the code under test. Verify behavior through the relevant interface and keep fixtures deterministic.
 
-1. **Inspect the baseline.** Check the working tree for existing changes. Find the project's test command, runner configuration, nearest tests, fixtures, and the behavior's public boundary. Read only the relevant source and neighboring tests. Preserve unrelated work.
-2. **Name the behavior.** Before writing, state which observable result should change and what incorrect or missing behavior the test will catch. Use the acceptance criterion, not assumptions about implementation details.
-3. **Write one narrow test.** Follow existing test conventions and use the smallest setup that exercises the real behavior. Keep expected values independently derived. Prefer a real component; mock only a slow or external dependency when necessary. Add or edit test files only. Do not change application code, test configuration, dependencies, schemas, or runner setup. If the existing test infrastructure cannot express the behavior within that boundary, report the blocker to the coordinator.
-4. **Prepare the focused command and predict RED.** Identify the exact command the coordinator should run for the changed test, using the repository's existing test runner. Do not execute tests or builds. Name the specific assertion expected to fail against the unchanged application and why; label this as a prediction, never as an observed result. If no focused command can be established, or setup appears to require changes outside the test-only boundary, report the blocker instead of guessing. If code inspection suggests the behavior already exists or is covered, tell the coordinator without claiming the new test passes. The coordinator runs the command, records the actual result, and handles a passing test or an infrastructure failure before any code agent starts.
-5. **Review the diff and hand off.** Confirm the diff contains only the intended test change and no unrelated edits. Send the coordinator the report below. Do not start or dispatch implementation work. The coordinator must review the diff and independently run the focused command against the unchanged application before authorizing a fresh code agent.
+## Verify the appropriate mode
 
-## Handoff
+Run the targeted tests with the project's test command. Run any additional checks the selected plan or project rules require for this pass. Use the command line for tests and build checks. Do not use interactive computer or browser control.
 
-Report these fields:
+- **Test-first (Red).** Confirm that each case for pending behavior fails because that behavior is missing. Inspect the test output. Repair test setup or discovery errors that are within scope and rerun. If an absent entry point prevents execution, report it as a blocker to observing the intended failure. If a test passes unexpectedly, check whether it exercised the intended path or the behavior already exists. Keep genuine existing coverage passing.
+- **After implementation (Green).** Confirm that the new or updated tests pass. Fix mistakes in the tests while preserving the specified expectations. Report any remaining discrepancy between the observed behavior and the specification for the implementation pass.
 
-- **Status:** `READY_FOR_COORDINATOR_RED_CHECK`, `NEEDS_CLARIFICATION`, or `BLOCKED`.
-- **Behavior and criterion:** identify the single behavior and its acceptance criterion.
-- **Test diff:** changed test file paths and a brief description of the assertion.
-- **Focused command:** exact existing test command for the changed test; the test author has not run it.
-- **Predicted RED:** name the assertion expected to fail on the unchanged implementation and why. This is a prediction, not an observed result.
-- **Remaining issue:** state any ambiguity, known runner limitation, or existing coverage that needs coordinator review.
-
-`READY_FOR_COORDINATOR_RED_CHECK` means only that the test-only diff, focused command, and predicted failure are ready for review. The coordinator records the observed result and approves RED only when the unchanged application fails at the expected assertion. A passing result or infrastructure failure is reported as observed by the coordinator and resolved before implementation. No code agent starts before that approval.
+In the final report, include the cases covered, test files, commands run, and observed results. Identify expected Red failures by case and cause. State which cases or checks could not be verified and why.

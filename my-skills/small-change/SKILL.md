@@ -1,28 +1,28 @@
 ---
 name: small-change
-description: Use when a requested edit is clear, low-impact, and limited to visible text or a local visual style with no behavior, data, or access changes.
+description: Make a bounded edit to copy, translations, styles, simple config, or a single-file internal name or refactor. Use for obvious corrections that fit within three files and preserve business behavior, data models, and public contracts.
 ---
 
-# Small change
+# Small Change
 
-Handle a precise, low-impact presentation edit directly as the coordinator. Examples include correcting a typo, changing a button label, or adjusting a local color or spacing value.
+Use English for all user communication.
 
 ## Check the scope
 
-Use this path only when the requested result and target are clear and the edit changes presentation alone. A short diff is not automatically low-impact: a one-line change to behavior, data, access, or permissions is outside this path.
+Inspect the target and its immediate references. If available, skim the relevant plan in `.taha/.ai/plans/` or the relevant section of `.taha/.ai/repo_map.md`. Continue with the request and current source when those files are absent.
 
-- Existing behavior that contradicts the request belongs in `bug-fix`.
-- Requested new or changed behavior belongs in `new-feature`.
-- An unclear target, wording, or intended result needs specification through `make-it-spesifik` before editing.
-- A style change that affects visibility, interaction, keyboard use, accessibility, or responsive behavior is outside this path; specify and route it as a behavior or feature change.
+Use this workflow for an obvious typo or label correction, a copy or translation update, a small CSS adjustment, a straightforward local configuration edit, or a small behavior-preserving rename or refactor confined to one file.
 
-If inspection shows the task crosses one of these boundaries, stop without editing and hand it to the matching flow. Do not guess to keep it small.
+Stop if the change needs more than three files, touches business logic, a data model, or an API, adds behavior, or requires root-cause analysis. Check this boundary before editing and again if the work expands. Explain the scope issue and suggest one skill for the user to invoke manually.
 
-## Make and check the edit
+- `add-feature` for a new capability.
+- `update-feature` for a change to intended existing behavior or a broader revision.
+- `bug-fix` for a defect that needs diagnosis.
 
-1. Read the applicable project guidance and the target in context. Locate the exact text or style property the user identified.
-2. Inspect `git status` and the existing diff before editing. Keep pre-existing user changes intact.
-3. Make only the requested text or local style change. Preserve nearby structure and conventions; skip cleanup, reformatting, and unrelated edits.
-4. Inspect the final diff and status. Confirm the requested result is present, only intended lines changed, and pre-existing changes remain untouched.
+## Edit and verify
 
-This flow uses no subagent, test writing, or test execution. Close the task after the diff check and briefly report the changed file and what was verified.
+Make the smallest complete edit. Leave plans and ADRs alone. Inspect the diff to confirm the requested change and preserve unrelated work.
+
+Use a targeted syntax check, lint, typecheck, or build when it provides useful evidence. Skip new tests, the full test suite, and interactive computer or browser control.
+
+Report what changed and which checks ran. If the review was limited to the diff, say so.

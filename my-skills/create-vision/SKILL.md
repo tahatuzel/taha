@@ -1,42 +1,34 @@
 ---
 name: create-vision
-description: "Use when a project's purpose, goals, or scope boundaries are being defined or changed, and the approved vision needs to be written to the target project's .taha/.ai/vision.md after separating source evidence from user decisions."
+description: Define or revise a project's overall vision in .taha/.ai/vision.md. Use when the user wants to clarify the product's purpose, audience, MVP, or long-term scope. Exclude single-feature plans and implementation requests.
 ---
 
-# create-vision
+# Create Vision
 
-Create a project vision that helps future reviewers accept or reject changes. Keep facts found in sources separate from the user's product decisions; never choose a direction on the user's behalf.
+Agree on the direction and boundaries of the whole project with the user. Use English for all user communication. Write the vision and glossary entries in English.
 
-## Workflow
+## Establish the baseline
 
-1. **Identify the target project.** Use the current working directory unless the user names another target. Do not treat the repository containing this skill as the vision's target unless the user says so.
-2. **Read the available context.** If the target has a `.taha/.ai/` directory, read whichever of these files exist: `vision.md`, `repo_map.md`, `decisions.jsonl`, `glossary.md`, and `current_plan.md`. Also inspect the relevant `AGENTS.md`, README, product documents, source code, and accessible history. If the map may be stale, verify important findings against source files. Missing files are normal during initial setup; do not treat their absence as a blocker.
-3. **Separate evidence from decisions.** Keep two short lists while working:
-   - **Found in sources:** Goals, users, behavior, and boundaries stated in files, code, or history. Name the relevant file or commit.
-   - **User decisions needed:** Choices that the sources cannot answer and that would change the product's direction.
-   Do not assume current code behavior is the intended goal, and do not invent unsupported values or objectives. For a new or sparsely documented project, use the available brief and ask the user to resolve the gaps.
-4. **Clarify decisions with short scenarios.** Ask only about uncertainties that affect the outcome. Present two plausible options and their consequences through a concrete example, and explain the case for each fairly. For example, if “opening the tool to teams” is under consideration, clarify whether teams are a target audience and which concrete needs that choice includes. Do not ask questions that the code or existing decisions already answer.
-5. **Prepare the draft.** State the target user, the need being addressed, and the expected outcome; explicit goals; out-of-scope areas; and positive and negative alignment criteria that can be applied to a real request. Do not turn the vision into a feature list or roadmap. Each criterion should support a judgment that a proposed change aligns, conflicts, or needs a decision. Keep source evidence distinguishable from direction the user has explicitly chosen.
-6. **Get approval.** Show the complete draft and any unresolved decisions; ask the user to approve or revise it. Do not treat silence or the initial request as approval. If a vision already exists, make proposed changes visible in the draft and avoid creating a conflicting second vision document.
-7. **Write the approved text.** Only after approval, create or update `.taha/.ai/vision.md` in the target project, creating missing parent directories there. If a vision already exists, update it to match the approved text. Do not change `decisions.jsonl` or other context files as part of this task.
-8. **Verify the result.** Confirm that the file was saved, matches the approved text, includes goals, out-of-scope areas, and concrete alignment criteria, and contains no placeholders or unresolved assumptions. Report the file path and any open decisions to the user.
+At the target project root, read `.taha/.ai/vision.md`, `.taha/.ai/repo_map.md`, and `.taha/.ai/glossary.md` when present. Preserve existing commitments and terminology. Confirm any repository facts that materially affect the draft and distinguish current behavior from future goals. Continue with the user's context when files are missing. Keep v1 skill invocation manual.
 
-## Vision file format
+## Discuss and propose
 
-```markdown
-# Vision
+Ask focused questions about unresolved choices. Cover the problem and desired outcome, target users and their main use cases, MVP capabilities and later phases, explicit non-goals, and technical or UX constraints. Skip questions already answered by the user or confirmed by project evidence. Where a boundary is unclear, ask about a concrete scenario that would change what belongs in scope. Label inferred choices as proposals.
 
-`{Project}` serves `{target user}` by addressing `{need}` and producing `{expected outcome}`.
+Present the proposed vision in chat once material choices are clear. For a revision, show the proposed changes against the existing vision. Include any glossary additions and ask the user to approve the proposed content. Incorporate feedback and obtain approval before editing either file. Keep the proposal in chat while approval is pending.
 
-## Goals
-- {Concrete, user-approved goal}
+## Save the approved vision
 
-## Out of scope
-- {Concrete area this project will not take on}
+Write `.taha/.ai/vision.md` with the title `# Project Vision — <Project Name>`, a `Last Updated` date in `YYYY-MM-DD` format, and a `Status` compatible with `Draft`, `Active`, or `Revised`. Use `Active` for the first approved vision and `Revised` for an approved update.
 
-## Alignment criteria
-- A change aligns if {observable condition}.
-- A change conflicts if {condition that violates an observable boundary}.
-```
+Organize the document into five sections.
 
-Write criteria as single sentences. If a goal or boundary has not been decided, do not state it as settled in the vision; return it to the user as an open decision.
+- **Purpose and Problem.** State who faces the problem and the outcome the project enables.
+- **Target Users and Use Cases.** Pair each audience with its key tasks.
+- **Core Features (Scope).** Group capability checklists under **Phase 1 (MVP)** and **Future Phases**.
+- **Non-Goals.** Name plausible requests outside the project's scope.
+- **Technical and UX Principles.** Record agreed constraints and concrete principles that can guide future decisions.
+
+If the discussion introduced approved project-specific terms, append their entries to `.taha/.ai/glossary.md`. Create the glossary if needed with the columns `Term`, `Code Equivalent / Symbol`, and `Description`. Use a symbol or path where a mapping exists and preserve unrelated entries.
+
+Keep the discussion in chat and limit edits to the vision and any approved glossary additions. Check that the saved text matches the approved scope and report the resulting paths.

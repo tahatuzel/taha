@@ -1,29 +1,30 @@
 ---
 name: bug-fix
-description: Use when existing application behavior contradicts an established expectation, producing incorrect results, failures, or regressions.
+description: Diagnose and fix a defect in existing behavior, then verify the fix with a regression test. Use for reported failures or unexpected behavior that needs investigation. For an intentional behavior change or a trivial edit with an obvious cause, use the corresponding workflow.
 ---
 
-# Bug Fix
+# Fix a Bug
 
-Use this coordinator-led flow for behavior defects. The regression test must demonstrate the defect against the unchanged application before implementation begins; the fix addresses the evidenced root cause with the smallest complete change.
+Use English for all user communication.
 
-## Route and ground the report
+## Establish the expected behavior
 
-- Route a low-impact visible-text or local-style edit with no behavior, data, or access change to `small-change`. Route requested new behavior to `new-feature`.
-- Before every bug-fix implementation, the coordinator uses `make-it-spesifik` to ground the report in source and produce the task scope, observable acceptance criteria, dependencies, relevant map entries and active decision IDs. A clear bug is a valid zero-question handoff; unresolved behavior choices wait at the decision gate.
-- The coordinator records the original report, target repo/worktree, task scope and the starting Git status/diff. Read project guidance and the relevant task record, map, glossary, and active decisions when available. If `repo_map.md` is missing or stale, run `learn` first; if it cannot complete or leaves a relevant gap, inspect callers, tests, and data flow directly and record the gap. Verify map pointers in source.
-- Reproduce the report or collect concrete evidence from errors, logs, recent changes, and source. Trace the incorrect value or behavior to its origin, compare a working path where useful, and record a specific root-cause hypothesis. Do not patch a symptom by guesswork. If the report conflicts with an active decision, pause implementation for the coordinator's decision gate.
-- Preserve pre-existing work. Keep the task diff separate from unrelated staged, unstaged, and new files. Subagents may read `decisions.jsonl` but must never edit it; only the coordinator may update it under project rules.
+Read the applicable project instructions and the relevant plan under `.taha/.ai/plans/` or entries in `.taha/.ai/decisions.json` when available. Use them to distinguish defects from intentional behavior. If the records are absent, continue from the user report and available repository evidence.
 
-## Prove the defect before implementation
+## Capture the failure before editing
 
-1. Dispatch a distinct, fresh test agent with the original request, task record, acceptance criterion, relevant source/test pointers, and existing test boundary. The agent adds only the narrowest behavior-level regression test and returns its diff, focused command, and predicted failing assertion. It does not edit application code or claim to have observed RED.
-2. Review the test diff against the acceptance criterion and task baseline. Confirm the application remains unchanged for this task, then run the focused command yourself. Approve RED only when the intended assertion fails for the reported behavior—not because of a typo, setup error, or unrelated failure—and record the exact command and result.
-3. If the test passes or fails for the wrong reason, return it to the test agent or resolve the test/setup issue. If verification is blocked, record what could not be verified and stop before implementation. A prediction is never an observed RED.
+For defensive security fixes, use source inspection and existing evidence in place of the reproduction paths below. Throughout the workflow, verify the corrected control with safe checks. This includes regression tests and UI verification. Do not reproduce the vulnerability or develop an exploit.
 
-## Fix, review, and close
+- **UI, frontend, or desktop.** Use computer use by default to reproduce the issue in the permitted browser or desktop environment and verify the fix there. Record the input, application state, steps, and actual result. If the user disables computer use or the tools or environment are unavailable, use the automated or CLI path and report the limitation.
+- **Backend, API, CLI, or library.** Use an automated unit or integration test, a CLI invocation, or a safe HTTP request in the permitted test environment. Capture the mismatch between expected and actual behavior without controlling the desktop or browser.
 
-4. Only after coordinator-confirmed RED, dispatch a fresh implementation agent with the task record, approved test diff, root-cause evidence, relevant decisions, and focused command. Require it to verify the cause in source, fix that cause once with the smallest complete change, preserve the approved test, run the focused command and report observed GREEN, and avoid unrelated cleanup. Test changes return to the test agent and require coordinator RED re-approval. If two fixes based on the same hypothesis fail the same check, test that hypothesis directly before another attempt.
-5. Dispatch a fresh reviewer who did not write the test or implementation. The reviewer compares the original request and task criteria with the approved test and complete task diff, checks active decisions and relevant code, and runs only authorized relevant tests. Do not start a full build, E2E, or UI automation without explicit authorization. The reviewer reports `ONAY`, `DÜZELTME İSTENDİ`, or `DOĞRULANAMADI`; unavailable verification must be explicit, never reported as passing.
-6. Route a test finding to the test agent and repeat the RED gate; route an implementation finding to a fresh code agent; route a changed or conflicting acceptance criterion to the coordinator's decision gate. After each correction, use a fresh reviewer. The reviewer reports evidence and does not edit files.
-7. Close only when review is approved and every original acceptance criterion is covered. Record commands and outcomes, preserve unrelated changes, and run `learn` to update map entries for changed files. If `learn` cannot complete, report the map as stale. Only the coordinator handles any eligible durable-decision update.
+Make the reproducer small and repeatable. If a failure is intermittent or the environment is unavailable, use the strongest available evidence and state the reproduction limitation. Separate setup failures from evidence about the reported defect.
+
+## Fix and verify
+
+1. Trace the failing state to the code that introduced it. Use observations from the failing path and a nearby working path to test the cause when it is unclear.
+2. Add a persistent regression test for the affected behavior. Where practical, confirm that it fails for the reported reason before the patch. Apply the smallest fix at the responsible layer and preserve intended behavior outside the failing case.
+3. Rerun the regression test and run the project test suite and build with the documented commands. If you used the UI reproduction path above, repeat its steps in the permitted environment after the CLI checks. Report unavailable or failed checks with the observed reason.
+4. If an incorrect assumption in an existing plan or ADR caused the defect, add a short correction note to the relevant record. Preserve the original decision history.
+
+In the final report, include the observed failure, root cause, fix, regression coverage, and verification results. Leave any next skill invocation to the user.
