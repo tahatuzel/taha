@@ -1,0 +1,15 @@
+TDD vurgusu lazim test skill ine
+
+spesifik daha detayli hale gelmeli
+
+
+
+MODEL AYRIMI 
+
+spesifik -  test - review guclu model 
+implement dusuk model
+
+veya 
+review test skll ekle
+spesifik - review - review test yukse
+implement - test dusuk

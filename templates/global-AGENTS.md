@@ -21,7 +21,7 @@ These defaults apply across repositories. Follow the user's explicit instruction
 - Make the smallest complete change that satisfies the request. Preserve unrelated behavior and user edits.
 - Trace the normal entry points and affected callers before changing behavior. Account for existing data, boundary inputs, and failure paths that the change can affect.
 - Prefer a fitting repository convention or existing helper. Then consider the standard library, platform features, and dependencies already in use before adding code or dependencies.
-- Add a dependency when it is needed for the requested change. Proceed without separate approval for the dependency and follow the project's package manager and lockfile conventions.
+- Get explicit user approval before adding any dependency. Explain why it is needed. After approval, follow the project's package manager and lockfile conventions.
 - For frontend work, start with existing components, design tokens, utility classes, and shared styles. Add scoped custom CSS only when those options cannot express the required layout or behavior.
 - Keep functions small and focused on one responsibility. Use early returns for guard conditions when they make the main path clearer.
 - Extract shared logic when callers share the same responsibility and the result is easier to read. Add options and abstractions only when the current task needs them.
