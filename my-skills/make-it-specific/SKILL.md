@@ -5,11 +5,11 @@ description: Turn a new feature or substantial change into an implementation pla
 
 # Make It Specific
 
-Produce an implementation plan under `.taha/.ai/plans/` in the target repository. Write plan documents and ADRs in English. Use English for all user communication. The deliverables are the plan and, when a new architectural decision is agreed, its ADR. Plan the work to follow test-driven development (TDD): tests are written from this plan's Test Spec before implementation begins. The `create-test` skill owns the test-writing and test-validation workflow. Leave implementation and test execution for later. Skill invocation stays manual in v1.
+Produce an implementation plan under `.taha/.ai/plans/` in the target repository. Write plan documents and ADRs in English. Use English for all user communication. The deliverables are the plan and, when a new architectural decision is agreed, its ADR. Plan the work to follow test-driven development (TDD): tests are written from this plan's Test Spec before implementation begins. After `plan-review` returns `Feasible`, `create-test` writes and runs the tests. Once `test-review` returns `Feasible`, `add-feature` implements the plan. The final pre-commit check belongs to `review`. Leave implementation and test execution for later. Skill invocation stays manual in v1.
 
 ## Establish the specification
 
-1. Read the request and applicable project instructions. Read the relevant parts of `.taha/.ai/repo_map.md`, `vision.md`, `glossary.md`, and `decisions.json` when present. Verify paths and current behavior in the working tree. Note missing context in the handoff when it affects the plan and continue from the request and available evidence.
+1. Read the request and applicable project instructions. Read the relevant parts of `.taha/.ai/repo_map.md`, `vision.md`, `glossary.md`, and `decisions.json` when present. Inspect the current working tree, including pending changes, affected entry points and existing tests. Use the repository map for navigation. Establish the gap between current behavior and the relevant vision phase, then apply the active decisions to scope this plan. Note missing context in the handoff when it affects the plan and continue from the request and available evidence.
 2. Identify contradictions with the vision, accepted ADRs, or the current contract. Resolve questions the repository can answer. Ask the user about every unresolved choice that could change what is built or how its correctness is judged, including scope, behavior, data, interfaces, errors, compatibility, and acceptance. Use concrete scenarios for edge cases. Offer a recommendation and its trade-off when useful, and ask dependent questions after their prerequisites are settled.
 3. Do not leave implementation or test decisions to the implementer or test author. Before saving, close all material questions and make the plan precise enough that an agent can implement it by following the written steps and write tests by following the Test Spec, without choosing product behavior, architecture, APIs, data shapes, error handling, or expected outcomes. If a decision depends on facts in the repository, inspect and record those facts. If a required decision cannot be established from the request or repository, ask the user and wait for the answer. A complete request can proceed without an extra approval round.
 
@@ -36,7 +36,7 @@ updated_at: "YYYY-MM-DD"
 
 Use the actual dates. The plan lifecycle values are `draft`, `in_progress`, `completed`, and `archived`. Follow the frontmatter with an H1 carrying the ID, title, and part where applicable, then these sections.
 
-- **Goal** — State the observable change. Include all binding constraints needed to implement it inline, even when linked by ADR ID. Keep rationale, option comparisons, and project history out of the plan. Each part must be usable with the checkout alone, without the conversation, another part, or a lookup in project context documents.
+- **Goal** — State the current behavior, the intended observable change and how it advances the relevant vision goal when available. Include all binding constraints needed to implement it inline, even when linked by ADR ID. Keep rationale, option comparisons, and project history out of the plan. Each part must be usable with the checkout alone, without the conversation, another part, or a lookup in project context documents.
 - **Target Files** — Name confirmed paths, identify proposed new paths, and explain each file's responsibility. For existing files, inspect the relevant code and describe the exact area or contract to change. Do not present guessed paths or unverified current behavior as facts.
 - **Non-Goals** — List plausible work deliberately outside the current scope.
 - **Test Spec** — Specify the tests to write and run before production edits, using the case format below.
@@ -56,7 +56,7 @@ For each case or parameter row, specify:
 
 ### Implementation step detail
 
-Start with the test-first handoff to `create-test` for the entire Test Spec. Then plan the smallest ordered production edits that turn the specified failures green. For each step (`S1`, etc.):
+Start with `create-test` for the entire Test Spec and independent `test-review` against this plan. For `add-feature`, plan the smallest ordered production edits that turn the specified failures green. For each step (`S1`, etc.):
 
 1. Name the path, existing symbol or insertion point, operation, and exact new or changed signature, types, defaults, imports, dependencies, and callers as applicable. Identify existing helpers to reuse by name and path.
 2. Walk through the code in execution order. Specify each branch predicate, validation precedence, field mapping, transformation, state transition, side effect and its timing, failure propagation or rollback, and exact output where relevant. Include wiring through the entry point and downstream consumers. Use concrete code snippets or branch-by-branch pseudocode wherever prose leaves room for different implementations.

@@ -1,6 +1,6 @@
 ---
 name: create-vision
-description: Define or revise a project's overall vision in .taha/.ai/vision.md. Use when the user wants to clarify the product's purpose, audience, MVP, or long-term scope. Exclude single-feature plans and implementation requests.
+description: Define or revise a project's long-term roadmap and vision in .taha/.ai/vision.md. Use when the user wants to clarify the product's purpose, audience, MVP, or long-term scope. Exclude single-feature plans and implementation requests.
 ---
 
 # Create Vision
@@ -25,7 +25,7 @@ Organize the document into five sections.
 
 - **Purpose and Problem.** State who faces the problem and the outcome the project enables.
 - **Target Users and Use Cases.** Pair each audience with its key tasks.
-- **Core Features (Scope).** Group capability checklists under **Phase 1 (MVP)** and **Future Phases**.
+- **Core Features (Scope).** Group capability checklists under **Phase 1 (MVP)** and **Future Phases**. Describe the desired outcome of each phase and order later capabilities by agreed priorities and dependencies. Keep undecided sequencing explicit. Leave detailed feature plans to `make-it-specific`.
 - **Non-Goals.** Name plausible requests outside the project's scope.
 - **Technical and UX Principles.** Record agreed constraints and concrete principles that can guide future decisions.
 

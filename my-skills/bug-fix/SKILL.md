@@ -1,6 +1,6 @@
 ---
 name: bug-fix
-description: Diagnose and fix a defect in existing behavior, then verify the fix with a regression test. Use for reported failures or unexpected behavior that needs investigation. For an intentional behavior change or a trivial edit with an obvious cause, use the corresponding workflow.
+description: Diagnose and correct faulty behavior without requiring a feature plan, including large fixes across multiple components. Verify with regression tests and update affected existing plans or architectural decisions when needed.
 ---
 
 # Fix a Bug
@@ -9,7 +9,9 @@ Use English for all user communication.
 
 ## Establish the expected behavior
 
-Read the applicable project instructions and the relevant plan under `.taha/.ai/plans/` or entries in `.taha/.ai/decisions.json` when available. Use them to distinguish defects from intentional behavior. If the records are absent, continue from the user report and available repository evidence.
+Compare the reported behavior with the intended outcome using applicable instructions, current code, tests, contracts and any relevant `.taha/.ai/vision.md`, `.taha/.ai/decisions.json` and existing plans under `.taha/.ai/plans/`. Follow supersession links to active decisions. Resolve material conflicts with the user before changing the affected contract.
+
+Investigate and fix the defect directly regardless of file count. Do not require or create a feature plan. Keep the work limited to restoring intended behavior and respect project approval requirements. Separate requests for new capabilities or intentional behavior changes from the fix.
 
 ## Capture the failure before editing
 
@@ -25,6 +27,10 @@ Make the reproducer small and repeatable. If a failure is intermittent or the en
 1. Trace the failing state to the code that introduced it. Use observations from the failing path and a nearby working path to test the cause when it is unclear.
 2. Add a persistent regression test for the affected behavior. Where practical, confirm that it fails for the reported reason before the patch. Apply the smallest fix at the responsible layer and preserve intended behavior outside the failing case.
 3. Rerun the regression test and run the project test suite and build with the documented commands. If you used the UI reproduction path above, repeat its steps in the permitted environment after the CLI checks. Report unavailable or failed checks with the observed reason.
-4. If an incorrect assumption in an existing plan or ADR caused the defect, add a short correction note to the relevant record. Preserve the original decision history.
 
-In the final report, include the observed failure, root cause, fix, regression coverage, and verification results. Leave any next skill invocation to the user.
+## Keep affected records consistent
+
+- If the fix makes an existing plan inaccurate, update only the affected parts, including relevant steps, Test Spec, acceptance criteria and `updated_at`. Preserve IDs, unrelated scope and status. Keep the plan unchanged when it already describes the correct behavior.
+- When the fix introduces or replaces an agreed architectural decision, follow the ADR format in the `Record architectural decisions` section of `make-it-specific/SKILL.md`. Append the new decision to `.taha/.ai/decisions.json`. Preserve replaced records and mark them `superseded` with `superseded_by` pointing to the new ID. Link affected plans through `decision_ids` and `plan_ids`. Use an empty `plan_ids` array when no plan applies. Validate the JSON and links before and after editing.
+
+In the final report, include the observed failure, root cause, fix, regression coverage, verification results and any changed plan paths or ADR IDs. Leave any next skill invocation to the user.

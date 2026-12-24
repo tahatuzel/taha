@@ -1,27 +1,28 @@
 ---
 name: review
-description: Perform a read-only code review of a completed change before commit or merge. Use when the user asks to review a working tree or branch for requirements, regressions, quality, or security findings.
+description: Perform the final pre-commit review of completed tests and implementation together against the feature plan, or inspect a working tree or branch for regressions, quality and security. Use plan-review for plans alone.
 ---
 
 # Review
 
-Review independently and use English for all user communication. v1 runs on user request. Preserve source files, user changes, the Git index and refs, and `.taha/.ai/` files. Use command-line tools. Leave fixes and any follow-up skill invocations to the user.
+After `add-feature`, assess the whole proposed change, including integration across plan parts. A previous `Feasible` verdict does not establish that the finished implementation works. Do not stage or commit. Review independently and use English for all user communication. v1 runs on user request. Preserve source files, user changes, the Git index and refs, and `.taha/.ai/` files. Use command-line tools. Leave fixes and any follow-up skill invocations to the user.
 
 ## Establish the review scope
 
 - Read `git --no-optional-locks status --short`. For a worktree review, inspect both `git diff` and `git diff --cached`. Read relevant untracked additions separately since neither diff includes them.
 - For a branch review, resolve the requested base and head. Use the merge-base diff (`git diff <base>...<head>`) when reviewing changes introduced by the branch. Identify the refs and whether local changes fall within the request.
-- Read applicable global and local `AGENTS.md` instructions, including nested rules for changed paths. Use the user request and the relevant plan in `.taha/.ai/plans/` to identify expected behavior, acceptance criteria, and non-goals. Read relevant decisions from `.taha/.ai/decisions.json` when available. If project memory is absent, continue with the request and repository evidence.
+- Read applicable global and local `AGENTS.md` instructions, including nested rules for changed paths. Use the user request and the relevant plan in `.taha/.ai/plans/` to identify expected behavior, acceptance criteria, and non-goals. Check the change against the relevant goals and boundaries in `.taha/.ai/vision.md`. Read relevant decisions from `.taha/.ai/decisions.json` when available. If project memory is absent, continue with the request and repository evidence.
 
 ## Assess the change
 
+- For planned work, inspect both the tests from `create-test` and the implementation from `add-feature`, including relevant files already committed before the current diff. For each selected part, trace criterion IDs to Test Spec cases, actual assertions and production steps. Check that the tests would catch missing or incorrect behavior. Flag missing cases, weakened expectations, skipped tests and mocks that bypass the behavior. Distinguish manual criteria from missing automated coverage.
 - Trace changed behavior through its entry points and affected callers. Check that the outcome matches the request and acceptance criteria, and flag material scope expansion or a conflict with applicable instructions or architectural decisions.
 - Inspect edge cases, error handling, regression exposure, dead code, and tests that may pass without exercising the change. Review security defensively through code and dependency evidence. Check for exposed credentials and weakened controls. Describe the affected code and mitigation without repeating secret values or providing exploitation steps.
 - If the diff adds or removes files, compare the affected paths with `.taha/.ai/repo_map.md` when present. Report any missing or stale coverage and suggest that the user run `learn` manually when a refresh is needed.
 
 ## Run project checks
 
-Use the commands defined in the local `AGENTS.md` for tests and regression checks, type checking, build, and the project-specific security or dependency audit. Perform static security review and report the gap if an audit command is absent or unavailable. Keep computer and browser control out of this workflow.
+Run the plan's focused checks, including cases previously blocked by missing entry points. Compare actual results with expected outcomes. Use the commands defined in the local `AGENTS.md` for tests and regression checks, type checking, build, and the project-specific security or dependency audit. Perform static security review and report the gap if an audit command is absent or unavailable. Keep computer and browser control out of this workflow.
 
 Inspect command side effects before running checks. When the current checkout contains the snapshot under review, run standard checks there. Expected ignored build output and test caches are allowed. Preserve tracked files and existing user files, the Git index and refs, and `.taha/.ai/`.
 
