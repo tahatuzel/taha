@@ -1,0 +1,32 @@
+---
+name: plan-review
+description: Assess whether an implementation plan can be executed as written against the current working tree, project vision, and architectural decisions. Use for a feasibility verdict before implementation. Use review for completed code changes.
+---
+
+# Plan Review
+
+Use English for all user communication. Review silently and read-only. Do not edit the plan, implement changes, run project scripts, or update project memory. Return only the verdict below.
+
+## Establish the evidence
+
+1. Use the supplied plan text, path, or unambiguous match under `.taha/.ai/plans/` by ID or slug. For a whole work ID, inspect all parts. For a requested part, check sibling contracts and prerequisites that affect it. If the target is missing or ambiguous, report that specific obstacle without guessing.
+2. Read applicable `AGENTS.md` files, `.taha/.ai/vision.md`, and `.taha/.ai/decisions.json` when present. Compare the plan with explicit project goals, exclusions, and constraints. Check both linked ADRs and other accepted decisions affecting the same areas. Follow `superseded_by` to the current rule. A historical choice alone cannot block a plan.
+3. Inspect the current checkout, including relevant staged, unstaged, and untracked work. Use `git --no-optional-locks status --short` where available. Read the actual source, callers, contracts, schemas, configuration, dependencies, tests, fixtures, and runner commands needed to verify the plan's assumptions. Treat the repository map as a navigation aid.
+
+## Decide whether the plan can be followed
+
+- Walk through each part using only its text and the checkout. Could a new agent implement and test it without the planning conversation or additional design decisions? Check that the plan spells out the binding contracts, data shapes, error behavior, and expected outcomes. Use the vision and ADRs to detect conflicts, never to silently fill gaps.
+- Walk through the edits in order. Distinguish existing prerequisites from artifacts the plan creates. Check that each step has the inputs it needs, reaches the intended entry points, and preserves required compatibility. Verify split parts can start concurrently, agree on interfaces and file ownership, and cover integration.
+- Trace each acceptance criterion from concrete setup and action through the planned branches to expected assertions, errors, state changes, and side effects. Check that the proposed tests can detect the missing behavior and pass after the edits. Allow existing green coverage and explicit manual checks where appropriate.
+- Reject only for a material blocker. Examples include a conflict with a binding decision or vision constraint, a stale assumption that breaks a step, contradictory assertions, or a missing choice that forces the implementer to invent behavior or redesign the solution. If essential evidence is unavailable, identify exactly what cannot be verified.
+- Missing optional context, formatting issues, incidental coding choices, and preferred alternatives alone do not block execution. If every required outcome can be implemented and verified as written, accept.
+
+## Return exactly one line
+
+On success, return exactly `Feasible`.
+
+Otherwise return `Not feasible because "<specific blocker>"`. Replace the placeholder with a concise English explanation of the decisive blocker and its consequence. Name the conflicting step, symbol, file, or ADR ID when available. For example:
+
+Not feasible because "S2 permanently deletes the record, but ADR-004 requires it to remain recoverable."
+
+Do not add headings, Markdown, progress messages, suggestions, questions, or a separate report.
