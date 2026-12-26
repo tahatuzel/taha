@@ -5,6 +5,8 @@ description: Generate or refresh a Markdown repository map by running the bundle
 
 # Learn
 
+Role: Strong model.
+
 Use English for all user communication.
 
 Run [repo_map.py](repo_map.py) with Python 3.10+ and Git. Resolve the script path from the directory containing this file. Pass the requested repository path, or use the Git root of the current working directory when no path is given.

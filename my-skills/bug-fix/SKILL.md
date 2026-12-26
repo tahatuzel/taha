@@ -5,6 +5,8 @@ description: Diagnose and correct faulty behavior without requiring a feature pl
 
 # Fix a Bug
 
+Role: One strong model owns diagnosis, regression tests, production edits, project records and final verification. Finish in this session without delegation, a separate plan, review gates or a model handoff. Respect user approval boundaries throughout.
+
 Use English for all user communication.
 
 ## Establish the expected behavior
@@ -30,7 +32,10 @@ Make the reproducer small and repeatable. If a failure is intermittent or the en
 
 ## Keep affected records consistent
 
-- If the fix makes an existing plan inaccurate, update only the affected parts, including relevant steps, Test Spec, acceptance criteria and `updated_at`. Preserve IDs, unrelated scope and status. Keep the plan unchanged when it already describes the correct behavior.
-- When the fix introduces or replaces an agreed architectural decision, follow the ADR format in the `Record architectural decisions` section of `make-it-specific/SKILL.md`. Append the new decision to `.taha/.ai/decisions.json`. Preserve replaced records and mark them `superseded` with `superseded_by` pointing to the new ID. Link affected plans through `decision_ids` and `plan_ids`. Use an empty `plan_ids` array when no plan applies. Validate the JSON and links before and after editing.
+Correct any affected project record directly, including vision, glossary, decisions and plans. Update vision.md when its description contradicts confirmed intent. Preserve unrelated goals and history. Never redefine the expected outcome to justify the patch. Inspect the final diff and check the corrected records against the regression evidence.
 
-In the final report, include the observed failure, root cause, fix, regression coverage, verification results and any changed plan paths or ADR IDs. Leave any next skill invocation to the user.
+
+- If the fix makes an existing plan inaccurate, update only the affected parts, including relevant steps, Test Spec, acceptance criteria and `updated_at`. Preserve IDs, unrelated scope and status. Keep the plan unchanged when it already describes the correct behavior.
+- When the fix introduces or replaces an agreed architectural decision, follow the ADR format in the `Record architectural decisions` section of `make-it-specific/SKILL.md`. Append the new decision to `.taha/.ai/decisions.json`. Preserve replaced records and mark them `superseded` with `superseded_by` pointing to the new ID. Link affected plans through `decision_ids` and `plan_ids`. Use an empty `plan_ids` array when no plan applies. Run `python ../scripts/validate_decisions.py <decisions-path>` relative to this skill for existing and updated records. Check plan links manually.
+
+In the final report, include the observed failure, root cause, fix, regression coverage, verification results and all changed project records and ADR IDs.

@@ -5,9 +5,13 @@ description: Make a simple edit in up to three files without a plan when no test
 
 # Small Change
 
+Role: Low-cost model.
+
 Use English for all user communication.
 
 ## Check the scope
+
+Proceed only when the edit is fully determined. Never choose a design, add dependencies or change project memory. Stop and report a blocker if a decision is needed. Limit corrections to your own mechanical mistakes, with at most two attempts per failure.
 
 Work directly from the request, applicable project instructions, the target and its immediate references. No plan or planning step is required. Existing tests may cover the area as long as the edit needs no new or modified tests.
 
@@ -15,9 +19,8 @@ Use this workflow for an obvious typo or label correction, a copy or translation
 
 Stop if the change needs more than three files, requires new or modified tests, touches business logic, a data model, or an API, adds behavior, or requires root-cause analysis. Check this boundary before editing and again if the work expands. Explain the scope issue and suggest one skill for the user to invoke manually.
 
-- `make-it-specific` for a new capability without a plan.
-- `add-feature` for implementation of an existing reviewed feature plan.
-- `update-feature` for a change to intended existing behavior or a broader revision.
+- `make-it-specific` to plan a new capability, revise intended behavior or amend a blocked plan.
+- `implement-plan` for production edits after a Feasible test-review verdict.
 - `bug-fix` for a defect that needs diagnosis.
 
 ## Edit and verify

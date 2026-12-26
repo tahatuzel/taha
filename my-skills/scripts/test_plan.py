@@ -1,0 +1,67 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from validate_plan import validate
+
+
+PLAN = """---
+id: "001"
+slug: "demo"
+title: "Demo"
+status: "draft" # pending
+part_no: "1/1"
+decision_ids: []
+depends_on: []
+created_at: "2026-12-01"
+updated_at: "2026-12-01"
+---
+# 001 — Demo
+## Goal
+Check a limit.
+## Target Files
+demo.py
+## Non-Goals
+Other changes.
+## Test Spec
+### T1 — Limit exceeded (AC1)
+## Implementation Steps
+### S1 — Enforce limit (T1)
+## Verification
+### V1 - Check T1
+## Acceptance Criteria
+- [ ] AC1 - Limit enforced (S1, V1)
+"""
+
+
+class PlanTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "001-demo.md"
+
+    def test_plan(self):
+        self.path.write_text(PLAN, encoding="utf-8")
+        validate(self.path)
+
+    def test_invalid(self):
+        for before, after in [
+            ('"001"', '1'), ('"1/1"', '"3/2"'), ('"draft"', '"old"'),
+            ('depends_on: []', 'depends_on: [1]'), ('## Goal', '## Missing'),
+            ('### S1', '### S1 — Duplicate\n### S1'), ('(T1)', '(T2)'),
+            ('depends_on: []', 'depends_on: ["002"]'),
+        ]:
+            with self.subTest(after=after):
+                self.path.write_text(PLAN.replace(before, after), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    validate(self.path)
+
+    def test_dependencies(self):
+        self.path.write_text(PLAN.replace("depends_on: []", 'depends_on: ["002"]'), encoding="utf-8")
+        sibling = self.path.with_name("002-demo.md")
+        second = PLAN.replace("001", "002")
+        sibling.write_text(second, encoding="utf-8")
+        validate(self.path)
+        sibling.write_text(second.replace("depends_on: []", 'depends_on: ["001"]'), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "cycle"):
+            validate(self.path)

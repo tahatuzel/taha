@@ -5,6 +5,8 @@ description: Define or revise a project's long-term roadmap and vision in .taha/
 
 # Create Vision
 
+Role: Strong model.
+
 Agree on the direction and boundaries of the whole project with the user. Use English for all user communication. Write the vision and glossary entries in English.
 
 ## Establish the baseline

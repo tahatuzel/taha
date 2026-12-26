@@ -1,18 +1,20 @@
 ---
 name: test-review
-description: Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for add-feature. Use for a read-only test feasibility verdict before implementation. Use review for the final combined change.
+description: Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for implement-plan. Use for a read-only test feasibility verdict before implementation. Use review for the final combined change.
 ---
 
 # Test Review
 
+Role: Strong model.
+
 Review silently and read-only. Do not edit files, run project scripts, or invoke other skills. Return only the English verdict below.
 
-A `Feasible` verdict means the tests are ready for `add-feature`. Test defects belong to `create-test` for correction and another review. Keep these next steps out of the verdict.
+A `Feasible` verdict means the tests are ready for `implement-plan`. Test defects belong to `create-test` for correction and another review. Keep these next steps out of the verdict.
 
 ## Establish the evidence
 
 1. Resolve the supplied plan text, path, or unambiguous ID or slug under `.taha/.ai/plans/`. Review all parts for a whole work ID or only the selected part and its relevant integration contracts. Treat a missing or ambiguous target as a blocker.
-2. Read applicable `AGENTS.md` files, the Test Spec, Acceptance Criteria and implementation steps. Inspect the actual tests, fixtures, entry points and runner configuration, including staged, unstaged and untracked files. Use available `create-test` results as supporting evidence.
+2. Read applicable `AGENTS.md` files, the Test Spec, Acceptance Criteria and implementation steps. Inspect the actual tests, fixtures, entry points and runner configuration, including staged, unstaged and untracked files. Check relevant active ADRs. Compare the create-test report with the actual diff and verify evidence for each Red cause, preserved Green, skip and planned deferral. Reject missing essential evidence or unauthorized production edits.
 
 ## Decide whether implementation can proceed
 

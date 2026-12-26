@@ -5,6 +5,7 @@ title: "Export Task Titles"
 status: "draft" # draft | in_progress | completed | archived
 part_no: "1/1"
 decision_ids: []
+depends_on: []
 created_at: "2026-12-04"
 updated_at: "2026-12-04"
 ---
@@ -15,38 +16,61 @@ updated_at: "2026-12-04"
 
 ## Goal
 
-Let users export task titles to a CSV file they can open in a spreadsheet. This supports the portability goal in the example project's vision.
+The existing export-titles CLI writes raw comma-joined fields without a header. Produce UTF-8 CSV on stdout with a title header, LF endings and one field per task in list order. No prerequisites from other plans.
 
 ## Target Files
 
-- `src/cli.ts` (update) handles the `export-titles` command.
-- `tests/cli.test.ts` (update) covers the command's output.
+- Production: update `src/cli.ts`, function `exportTitles(): Promise<void>`.
+- Tests: update `tests/cli.test.ts`, Vitest suite `export-titles`.
 
 ## Non-Goals
 
-- Importing CSV files.
-- Exporting task descriptions, owners, or due dates.
-
-## Implementation Steps
-
-1. Add an `export-titles` command that reads tasks through the existing list function.
-2. Write a UTF-8 CSV with a `title` header and one row per task in the order returned by the list function. Escape CSV field values.
+No changes to command registration, storage, task filtering, stderr or exit codes. No new dependencies.
 
 ## Test Spec
 
-- Given tasks titled `Write notes` and `Plan, then "review"`, assert that parsing the exported CSV returns both titles unchanged in order as single fields.
-- Given no tasks, assert that the export succeeds and the CSV contains only the header.
+Use the existing isolated in-memory fixture from `tests/helpers/cli.ts`. In each case import and call `await runCli(["export-titles"], titles)` with the string array below. The helper seeds a fresh store and returns captured stdout as a string, then restores streams and clears the store. Assign the result to `stdout`. Run V1 before production edits.
+
+### T1 - Quote and preserve order
+
+Add test `quotes special titles` for AC1. Use `["Write notes", 'Plan, then "review"', "A\nB"]`. Assert `expect(stdout).toBe('title\nWrite notes\n"Plan, then ""review"""\n"A\nB"\n')`. Expect Red because the raw output lacks the header and escaping.
+
+### T2 - Empty list
+
+Add test `writes header only` for AC2. Use `[]`. Assert `expect(stdout).toBe("title\n")`. Expect Red because the current output is empty.
+
+## Implementation Steps
+
+### S1 - Update exportTitles in src/cli.ts
+
+Keep the existing signature and `await listTasks()` from `src/tasks.ts`, including error propagation. Replace only the raw join and stdout write. Initialize rows with `["title"]`. For each task in result order, append its title unchanged unless `/[",\r\n]/` matches. In that case replace each `"` with `""`, then wrap the field in double quotes. Write `rows.join("\n") + "\n"` once via the existing `process.stdout.write`. Stop for a missing helper or changed task shape. Rerun V1 expecting T1 and T2 Green, then V2 and V3.
+
+## Verification
+
+Example commands assume repository root, Node 22 and installed locked dependencies. Confirm against the target checkout. Stop and report unexpected results with the failing command and output.
+
+### V1 - Focused cases
+
+`npm test -- --run tests/cli.test.ts -t export-titles`. Before S1 expect exit 1 with the two specified assertion failures. After S1 expect exit 0 with both passing. No skipped target cases.
+
+### V2 - Regression suite
+
+After S1 run `npm test -- --run`. Expect exit 0, all existing tests and both new cases passing without skips.
+
+### V3 - Build
+
+After S1 run `npm run build`. Expect exit 0 and generated `dist/cli.js`.
 
 ## Acceptance Criteria
 
-- [ ] The command exports one title per row. A title containing both a comma and quotes round-trips unchanged through a CSV reader.
-- [ ] An empty task list produces a valid header-only CSV.
-- [ ] The new and existing tests pass and the build succeeds.
+- [ ] AC1 - Exported titles retain order and special characters in valid one-column CSV (T1, S1, V1).
+- [ ] AC2 - Empty input produces only the header and LF (T2, S1, V1).
+- [ ] AC3 - Both cases pass with the full suite and CLI build (T1, T2, S1, V2, V3).
 
 <!--
 Architecture decision record (ADR) guidance for .taha/.ai/decisions.json
 
-Record material decisions about data models, dependencies, service or framework
+Consider reversal cost, missing context and real trade-offs before recording decisions about data models, dependencies, service or framework
 selection, authentication, authorization, state management, API contracts, or
 existing architecture. For routine UI changes and small refactors with no
 related decision, keep decision_ids empty.

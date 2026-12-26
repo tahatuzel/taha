@@ -1,11 +1,13 @@
 ---
 name: make-it-specific
-description: Turn a new feature or substantial change into an implementation plan. Use when the user wants to clarify requirements, resolve design choices, or split work before implementation. For project-wide vision or an implementation-only request, use the corresponding workflow.
+description: Plan a new feature or refactor, update the intended behavior of an existing feature, or amend a plan after a blocker or review. Use before test writing and implementation.
 ---
 
 # Make It Specific
 
-Produce an implementation plan under `.taha/.ai/plans/` in the target repository. Write plan documents and ADRs in English. Use English for all user communication. The deliverables are the plan and, when a new architectural decision is agreed, its ADR. Plan the work to follow test-driven development (TDD): tests are written from this plan's Test Spec before implementation begins. After `plan-review` returns `Feasible`, `create-test` writes and runs the tests. Once `test-review` returns `Feasible`, `add-feature` implements the plan. The final pre-commit check belongs to `review`. Leave implementation and test execution for later. Skill invocation stays manual in v1.
+Role: Strong model.
+
+Produce an implementation plan under `.taha/.ai/plans/` in the target repository. Write plan documents and ADRs in English. Use English for all user communication. The deliverables are the plan and, when a new architectural decision is agreed, its ADR. Plan the work to follow test-driven development (TDD): tests are written from this plan's Test Spec before implementation begins. After `plan-review` returns `Feasible`, `create-test` writes and runs the tests. Once `test-review` returns `Feasible`, `implement-plan` implements the plan. The final pre-commit check belongs to `review`. Leave implementation and test execution for later. Skill invocation stays manual in v1.
 
 ## Establish the specification
 
@@ -15,11 +17,21 @@ Produce an implementation plan under `.taha/.ai/plans/` in the target repository
 
 Keep project direction in `vision.md` and the history of choices, alternatives, and trade-offs in `decisions.json`. Compare each proposed choice with the vision and accepted decisions covering the same behavior or affected areas. Follow supersession links to the current decision. If a conflict remains, show the specific commitments in conflict and settle it with the user before planning. Never silently override a decision.
 
+## Choose the planning mode
+
+Search existing plans by ID, slug, title and affected paths. Check decisions linked through decision_ids and plan_ids. Choose the mode from the request and checkout. Route defects against confirmed intent to `bug-fix` and approved production execution to `implement-plan`.
+
+- **Create** a new plan for a new capability or independent refactor.
+- **Update** an existing feature when its intended behavior changes. Compare current and requested contracts through affected callers, tests and stored data. Specify compatibility, any approved migration, changed expectations and unchanged regression cases. Revise a matching active part in place. For completed or archived work, preserve the historical plan and reference it in the new plan's Goal. If no plan exists, create one from the observed baseline.
+- **Amend** an active plan after a blocker or review. Inspect the actual diff, report, failing command and current signatures. Resolve the missing decision and identify the precise restart point.
+
+For any in-place revision, follow these rules. Preserve the work ID, part, created_at, completed work and stable case IDs. Resolve the decision, refresh updated_at and reset the affected part to draft. Record changed assumptions, invalidated evidence, exact restart step and required reruns. Recheck downstream parts. Require fresh plan-review and test-review for changed scope before resuming. Never treat a prior verdict as approval of a revised plan.
+
 ## Write the plan
 
-Use one plan for a coherent change. Split larger work only when each part can be implemented concurrently by a separate agent, without waiting for another part or making conflicting edits. Define shared interfaces, data contracts, decisions, and integration behavior in the plan before splitting; part agents must not need to negotiate these with each other. Assign clear, non-overlapping responsibilities and file ownership to each part. If parts must change the same file, specify disjoint edit boundaries and how to integrate them without conflict. Name any dependency on existing, unchanged behavior and verify it is available before planning. Do not split work with unresolved prerequisites between parts; if it cannot be made parallel, keep it in one part or make the prerequisite a completed, separate phase before starting parallel parts. Keep the work ID and slug across parts, using files such as `003-export-part-1.md` and `003-export-part-2.md` with `part_no` values `"1/2"` and `"2/2"`.
+Use one plan for a coherent change. For large changes split by independently testable behavior. Each part gets the full test-first and review cycle. Order dependent parts explicitly in Goal and require verified prerequisites before execution. Allow concurrent parts only with independent inputs and disjoint edit boundaries. Define shared contracts, ownership and final integration checks up front. Keep the work ID and slug across parts, using files such as `003-export-part-1.md` and `003-export-part-2.md` with `part_no` values `"1/2"` and `"2/2"`.
 
-Choose the next unused numeric work ID after inspecting existing plan names. Use at least three digits and a lowercase kebab-case slug. Keep the ID as a quoted string. Save a single-part plan as `.taha/.ai/plans/{id}-{slug}.md` with `part_no: "1/1"`. Avoid overwriting existing plans.
+For a new plan, choose the next unused numeric work ID after inspecting existing plan names. Use at least three digits and a lowercase kebab-case slug. Keep the ID as a quoted string. Save a single-part plan as `.taha/.ai/plans/{id}-{slug}.md` with `part_no: "1/1"`. Avoid overwriting existing plans.
 
 ```yaml
 ---
@@ -29,18 +41,22 @@ title: "Export Task Titles"
 status: "draft"
 part_no: "1/1"
 decision_ids: []
+depends_on: []
 created_at: "YYYY-MM-DD"
 updated_at: "YYYY-MM-DD"
 ---
 ```
 
-Use the actual dates. The plan lifecycle values are `draft`, `in_progress`, `completed`, and `archived`. Follow the frontmatter with an H1 carrying the ID, title, and part where applicable, then these sections.
+Use quoted JSON strings and inline arrays as shown. List other prerequisite work IDs in depends_on, e.g. ["002"]. Reject missing, cyclic and self dependencies. Verify their completed outcomes in the checkout before execution. Use the actual dates. The plan lifecycle values are `draft`, `in_progress`, `completed`, and `archived`. The user or strong planner maintains status and updated_at on manual handoff. Move to in_progress when approved execution starts, completed only after READY for that scope, archived when retired. Reviewers and low-cost models never edit status.
+
+Assign local IDs anew for each part based on its actual cases and checks. Never copy sample commands or assume a particular stack. Use unique IDs per part. Start each test, production step and check with a heading like `### T1 - Title`, `### S1 - Title` or `### V1 - Title`. Use `- [ ] AC1 - condition (T1, S1, V1)` for criteria. Follow the frontmatter with an H1 carrying the ID, title, and part where applicable, then these sections.
 
 - **Goal** — State the current behavior, the intended observable change and how it advances the relevant vision goal when available. Include all binding constraints needed to implement it inline, even when linked by ADR ID. Keep rationale, option comparisons, and project history out of the plan. Each part must be usable with the checkout alone, without the conversation, another part, or a lookup in project context documents.
 - **Target Files** — Name confirmed paths, identify proposed new paths, and explain each file's responsibility. For existing files, inspect the relevant code and describe the exact area or contract to change. Do not present guessed paths or unverified current behavior as facts.
 - **Non-Goals** — List plausible work deliberately outside the current scope.
 - **Test Spec** — Specify the tests to write and run before production edits, using the case format below.
 - **Implementation Steps** — Give numbered edits in execution order, using the instructions below.
+- **Verification** - Define each V check from project instructions and tooling, including working directory, prerequisites, phase, command, expected exit code, case counts or IDs, allowed skips, artifacts and failure action. Include applicable full suite, static, build and audit checks. State unavailable checks and manual evidence explicitly.
 - **Acceptance Criteria** — Give each observable requirement a checkbox ID (`AC1`, etc.), a pass/fail condition, and the corresponding test and step IDs. Include final regression, build, and static checks as applicable. For anything that cannot be automated, explain the limitation and give exact setup, manual actions, and expected observations.
 
 ### Test Spec detail
@@ -56,11 +72,13 @@ For each case or parameter row, specify:
 
 ### Implementation step detail
 
-Start with `create-test` for the entire Test Spec and independent `test-review` against this plan. For `add-feature`, plan the smallest ordered production edits that turn the specified failures green. For each step (`S1`, etc.):
+Start with `create-test` for the entire Test Spec and independent `test-review` against this plan. For `implement-plan`, plan the smallest ordered production edits that turn the specified failures green. For each step (`S1`, etc.):
 
-1. Name the path, existing symbol or insertion point, operation, and exact new or changed signature, types, defaults, imports, dependencies, and callers as applicable. Identify existing helpers to reuse by name and path.
+1. State existing and required behavior, exact repository-relative path, operation (create/update/remove), protected boundaries and stop conditions for mismatches. Name the existing symbol or insertion point, and exact new or changed signature, types, defaults, imports, dependencies, and callers as applicable. Identify existing helpers to reuse by name and path.
 2. Walk through the code in execution order. Specify each branch predicate, validation precedence, field mapping, transformation, state transition, side effect and its timing, failure propagation or rollback, and exact output where relevant. Include wiring through the entry point and downstream consumers. Use concrete code snippets or branch-by-branch pseudocode wherever prose leaves room for different implementations.
 3. Link the affected test IDs and give the focused rerun command or reference a command defined in this part. State which assertions should now pass, which remain pending until later steps, and what must stay green. Specify any required refactoring after green and the checks to rerun afterward.
+
+Where a working pattern helps, include a Reference Implementation with verified path and symbol, what to reuse and what to exclude. Specify failure handling for each step and reference its V checks.
 
 For example, replace “validate the limit and test edge cases” with this level of detail, adapted to the actual repository:
 
@@ -70,7 +88,7 @@ For example, replace “validate the limit and test edge cases” with this leve
 
 ## Record architectural decisions
 
-Record agreed material changes to data models, architecture, dependencies or services, authentication or authorization, state management, and API contracts. Keep `decision_ids: []` if no ADR applies. Use existing relevant ADR IDs for unchanged decisions.
+Only strong planning workflows and the single-model bug-fix workflow may write ADRs. Assess reversal cost, whether the choice would be hard to understand without context, and concrete trade-offs. Record an ADR when all three apply or project rules require one. Skip routine edits. Evaluate agreed material changes to data models, architecture, dependencies or services, authentication or authorization, state management, and API contracts. Keep `decision_ids: []` if no ADR applies. Use existing relevant ADR IDs for unchanged decisions.
 
 For each new ADR, append a record to `.taha/.ai/decisions.json`. If missing, initialize it with `{"version": 1, "decisions": []}` before adding the record. Preserve unrelated entries. Include these fields.
 
@@ -85,4 +103,4 @@ When replacing an existing decision, keep the old record and set its `status` to
 
 ## Finish
 
-Include cross-part integration criteria and checks in split plans. Save the plan and report its paths, any new ADR IDs, and relevant missing context. Leave the final feasibility check to a separate `plan-review` request.
+Include cross-part integration criteria and checks in split plans. Resolve scripts relative to this skill directory. Run `python ../scripts/validate_plan.py <plan-path>` for each saved part and `python ../scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff. Report the mode, changed and preserved behavior, plan paths, any new ADR IDs, and relevant missing context. Leave the final feasibility check to a separate `plan-review` request.
