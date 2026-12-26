@@ -25,4 +25,4 @@ Implement the same plan and scope assessed by `test-review` after a `Feasible` v
 
 ## Report
 
-Summarize the implemented steps, verification commands, observed results and execution blockers. If the change added or removed files, recommend running `learn` manually to refresh `.taha/.ai/repo_map.md`. Keep all related skills user-invoked in v1.
+Summarize the implemented steps, verification commands, observed results and execution blockers. If the change added or removed files, recommend running `$learn map-only` manually to refresh `.taha/.ai/repo_map.md`. Keep all related skills user-invoked in v1.

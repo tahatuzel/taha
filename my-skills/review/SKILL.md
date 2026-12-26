@@ -20,7 +20,7 @@ After `implement-plan`, assess the whole proposed change, including integration 
 - For planned work, inspect both the tests from `create-test` and the implementation from `implement-plan`, including relevant files already committed before the current diff. For each selected part, trace criterion IDs to Test Spec cases, actual assertions and production steps. Check that the tests would catch missing or incorrect behavior. Flag missing cases, weakened expectations, skipped tests and mocks that bypass the behavior. Distinguish manual criteria from missing automated coverage.
 - Trace changed behavior through its entry points and affected callers. Check that the outcome matches the request and acceptance criteria, and flag material scope expansion or a conflict with applicable instructions or architectural decisions.
 - Inspect edge cases, error handling, regression exposure, dead code, and tests that may pass without exercising the change. Review security defensively through code and dependency evidence. Check for exposed credentials and weakened controls. Describe the affected code and mitigation without repeating secret values or providing exploitation steps.
-- If the diff adds or removes files, compare the affected paths with `.taha/.ai/repo_map.md` when present. Report any missing or stale coverage and suggest that the user run `learn` manually when a refresh is needed.
+- If the diff adds or removes files, compare the affected paths with `.taha/.ai/repo_map.md` when present. Report any missing or stale coverage and suggest that the user run `$learn map-only` manually when a refresh is needed.
 
 ## Run project checks
 
