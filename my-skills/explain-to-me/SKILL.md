@@ -5,7 +5,7 @@ description: Create a standalone HTML onboarding guide under .taha/.ai/ explaini
 
 # Explain To Me
 
-Role: Strong model. Write the entire guide in English, including headings, navigation and diagram labels. Set `<html lang="en">`. Keep identifiers and commands verbatim.
+Write the entire guide in English, including headings, navigation and diagram labels. Set `<html lang="en">`. Keep identifiers and commands verbatim.
 
 ## Trace the running system
 

@@ -1,36 +1,36 @@
 ---
 name: test-review
-description: Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for implement-plan. Use for a read-only test feasibility verdict before implementation. Use review for the final combined change.
+description: Use `test-review <filename>.md` for a saved plan. Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for implement-plan. Verify focused cases before implementation without editing code. Use review for the final combined change.
 ---
 
 # Test Review
 
-Role: Strong model.
+Review in English. Preserve source, tests, project records, Git index and refs. Do not invoke other skills or fix defects. Return only the verdict below.
 
-Review silently and read-only. Do not edit files, run project scripts, or invoke other skills. Return only the English verdict below.
-
-A `Feasible` verdict means the tests are ready for `implement-plan`. Test defects belong to `create-test` for correction and another review. Keep these next steps out of the verdict.
+Assess the selected tests independently using the current checkout. No previous report or approval is required.
 
 ## Establish the evidence
 
-1. Resolve the supplied plan text, path, or unambiguous ID or slug under `.taha/.ai/plans/`. Review all parts for a whole work ID or only the selected part and its relevant integration contracts. Treat a missing or ambiguous target as a blocker.
-2. Read applicable `AGENTS.md` files, the Test Spec, Acceptance Criteria and implementation steps. Inspect the actual tests, fixtures, entry points and runner configuration, including staged, unstaged and untracked files. Check relevant active ADRs. Compare the create-test report with the actual diff and verify evidence for each Red cause, preserved Green, skip and planned deferral. Reject missing essential evidence or unauthorized production edits.
+1. Follow the [plan and step selection rules](../plan-scope.md).
+2. Read applicable `AGENTS.md`, the request when supplied, the recorded requirements, acceptance criteria and relevant public contracts and ADRs. Derive expected behavior before comparing the Test Spec and implementation steps. Flag contradictions.
+3. Inspect actual tests, fixtures, entry points, runner configuration and relevant staged, unstaged and untracked changes. Distinguish unrelated user work from changes to the behavior under test.
+4. Inspect command side effects. Run only safe focused checks for the selected cases. Allow disposable test caches. Redirect other outputs or use an isolated copy of the current snapshot when necessary. Never run destructive setup or change protected files. If execution is unsafe or unavailable, use supplied evidence only when it matches the current snapshot and cases. Report missing essential evidence as BLOCKED.
+5. Check selected case names, counts, skips, exit status and actual failure causes. For explicitly requested post-implementation reviews expect Green. For a planned deferral verify the missing entry point, exact unblocking step and rerun command.
 
 ## Decide whether implementation can proceed
 
 - Map each required automated case to its criterion and actual test. Accept equivalent existing coverage. Separate manual checks and build commands from automated test cases.
-- Verify discovery, deterministic setup, inputs, actions, assertions and side effects against the plan. Check whether incorrect behavior could pass through weak assertions, skipped cases or mocks that replace the behavior under test.
+- Verify discovery, deterministic setup, inputs, actions, assertions and side effects. For each critical behavior consider a plausible incorrect implementation, such as returning a constant or writing before validation. Flag tests that would accept it. Do not modify code to perform this check.
 - Accept intended Red failures for missing behavior and Green results for preserved behavior. A planned missing entry point may block execution until its specified step and rerun. Setup and discovery errors do not establish Red. Never infer an observed result from static inspection.
 - Reject material gaps such as a missing case, an incorrect expectation, a broken fixture or a test that cannot pass after correct implementation. Ignore stylistic preferences. If essential evidence is unavailable, identify what cannot be verified.
 
-## Return exactly one line
+## Verdict
 
-On success, return exactly `Feasible`.
+Start with exactly one status line. Use `STATUS: NOT_FEASIBLE` for confirmed material defects, `STATUS: BLOCKED` if missing evidence or an ambiguous target prevents a decision, or `STATUS: FEASIBLE` when all required checks are satisfied.
 
-Otherwise return `Not feasible because "<specific blocker>"`. Replace the placeholder with the decisive blocker and its consequence. Cite the test ID, criterion ID or file when available.
+On success return only the status, plus `SCOPE: <step>` on the next line for a step-specific review. Otherwise list each independent blocker once, with the affected part, ID or path and consequence. Identify any unverified scope. Omit stylistic suggestions.
 
-Example failure verdict
-
-Not feasible because "T2 checks the exception but omits AC2's requirement that the writer receive no calls."
-
-Do not add headings, Markdown, progress messages, suggestions, questions, or a separate report.
+```text
+STATUS: NOT_FEASIBLE
+- T2 omits the assertion that AC2 requires zero writes.
+```

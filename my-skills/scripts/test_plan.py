@@ -56,6 +56,18 @@ class PlanTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(self.path)
 
+    def test_each_criterion_needs_its_own_verification(self):
+        for link in ("", "(T1, S1)", "(V2)", "(V1extra)", "<!-- V1 -->"):
+            with self.subTest(link=link):
+                self.path.write_text(PLAN + f"- [ ] AC2 - Missing check {link}\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "AC2"):
+                    validate(self.path)
+
+    def test_manual_criterion_can_link_only_to_verification(self):
+        plan = PLAN.replace("## Acceptance Criteria", "### V2 - Manual inspection\n## Acceptance Criteria")
+        self.path.write_text(plan + "- [x] AC2 - Manual observation (V2)\n", encoding="utf-8")
+        validate(self.path)
+
     def test_dependencies(self):
         self.path.write_text(PLAN.replace("depends_on: []", 'depends_on: ["002"]'), encoding="utf-8")
         sibling = self.path.with_name("002-demo.md")

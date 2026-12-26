@@ -5,7 +5,7 @@ description: Diagnose and correct faulty behavior without requiring a feature pl
 
 # Fix a Bug
 
-Role: One strong model owns diagnosis, regression tests, production edits, project records and final verification. Finish in this session without delegation, a separate plan, review gates or a model handoff. Respect user approval boundaries throughout.
+Handle diagnosis, regression tests, production edits, project records and final verification. Finish in this session without delegation, a separate plan, review gates or a handoff. Respect user approval boundaries throughout.
 
 Use English for all user communication.
 

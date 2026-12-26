@@ -5,15 +5,13 @@ description: Plan a new feature or refactor, update the intended behavior of an 
 
 # Make It Specific
 
-Role: Strong model.
-
-Produce an implementation plan under `.taha/.ai/plans/` in the target repository. Write plan documents and ADRs in English. Use English for all user communication. The deliverables are the plan and, when a new architectural decision is agreed, its ADR. Plan the work to follow test-driven development (TDD): tests are written from this plan's Test Spec before implementation begins. After `plan-review` returns `Feasible`, `create-test` writes and runs the tests. Once `test-review` returns `Feasible`, `implement-plan` implements the plan. The final pre-commit check belongs to `review`. Leave implementation and test execution for later. Skill invocation stays manual in v1.
+Produce an implementation plan under `.taha/.ai/plans/` and record agreed architectural decisions. Use English for documents and communication. Plan test-first work. The user invokes each phase separately. Leave execution readiness to `plan-review`, test creation and execution to later phases.
 
 ## Establish the specification
 
 1. Read the request and applicable project instructions. Read the relevant parts of `.taha/.ai/repo_map.md`, `vision.md`, `glossary.md`, and `decisions.json` when present. Inspect the current working tree, including pending changes, affected entry points and existing tests. Use the repository map for navigation. Establish the gap between current behavior and the relevant vision phase, then apply the active decisions to scope this plan. Note missing context in the handoff when it affects the plan and continue from the request and available evidence.
 2. Identify contradictions with the vision, accepted ADRs, or the current contract. Resolve questions the repository can answer. Ask the user about every unresolved choice that could change what is built or how its correctness is judged, including scope, behavior, data, interfaces, errors, compatibility, and acceptance. Use concrete scenarios for edge cases. Offer a recommendation and its trade-off when useful, and ask dependent questions after their prerequisites are settled.
-3. Do not leave implementation or test decisions to the implementer or test author. Before saving, close all material questions and make the plan precise enough that an agent can implement it by following the written steps and write tests by following the Test Spec, without choosing product behavior, architecture, APIs, data shapes, error handling, or expected outcomes. If a decision depends on facts in the repository, inspect and record those facts. If a required decision cannot be established from the request or repository, ask the user and wait for the answer. A complete request can proceed without an extra approval round.
+3. Record agreed behavior, interfaces, errors and expected outcomes. Resolve repository facts from source. Ask for any material decision that remains open. A complete request can proceed without an extra approval round.
 
 Keep project direction in `vision.md` and the history of choices, alternatives, and trade-offs in `decisions.json`. Compare each proposed choice with the vision and accepted decisions covering the same behavior or affected areas. Follow supersession links to the current decision. If a conflict remains, show the specific commitments in conflict and settle it with the user before planning. Never silently override a decision.
 
@@ -25,7 +23,7 @@ Search existing plans by ID, slug, title and affected paths. Check decisions lin
 - **Update** an existing feature when its intended behavior changes. Compare current and requested contracts through affected callers, tests and stored data. Specify compatibility, any approved migration, changed expectations and unchanged regression cases. Revise a matching active part in place. For completed or archived work, preserve the historical plan and reference it in the new plan's Goal. If no plan exists, create one from the observed baseline.
 - **Amend** an active plan after a blocker or review. Inspect the actual diff, report, failing command and current signatures. Resolve the missing decision and identify the precise restart point.
 
-For any in-place revision, follow these rules. Preserve the work ID, part, created_at, completed work and stable case IDs. Resolve the decision, refresh updated_at and reset the affected part to draft. Record changed assumptions, invalidated evidence, exact restart step and required reruns. Recheck downstream parts. Require fresh plan-review and test-review for changed scope before resuming. Never treat a prior verdict as approval of a revised plan.
+For in-place amendments preserve the work ID, part, created_at, completed work and stable case IDs. Refresh updated_at, reset the affected part to draft and record changed assumptions, affected downstream parts, restart step and required reruns. The user manages subsequent reviews.
 
 ## Write the plan
 
@@ -47,17 +45,17 @@ updated_at: "YYYY-MM-DD"
 ---
 ```
 
-Use quoted JSON strings and inline arrays as shown. List other prerequisite work IDs in depends_on, e.g. ["002"]. Reject missing, cyclic and self dependencies. Verify their completed outcomes in the checkout before execution. Use the actual dates. The plan lifecycle values are `draft`, `in_progress`, `completed`, and `archived`. The user or strong planner maintains status and updated_at on manual handoff. Move to in_progress when approved execution starts, completed only after READY for that scope, archived when retired. Reviewers and low-cost models never edit status.
+Use quoted JSON strings and inline arrays as shown. List other prerequisite work IDs in depends_on, e.g. ["002"]. Reject missing, cyclic and self dependencies. Use actual dates. The user manages lifecycle status manually. Use `draft` for new plans, `in_progress` during execution, `completed` after a READY review and `archived` when retired.
 
 Assign local IDs anew for each part based on its actual cases and checks. Never copy sample commands or assume a particular stack. Use unique IDs per part. Start each test, production step and check with a heading like `### T1 - Title`, `### S1 - Title` or `### V1 - Title`. Use `- [ ] AC1 - condition (T1, S1, V1)` for criteria. Follow the frontmatter with an H1 carrying the ID, title, and part where applicable, then these sections.
 
-- **Goal** — State the current behavior, the intended observable change and how it advances the relevant vision goal when available. Include all binding constraints needed to implement it inline, even when linked by ADR ID. Keep rationale, option comparisons, and project history out of the plan. Each part must be usable with the checkout alone, without the conversation, another part, or a lookup in project context documents.
+- **Goal** - Preserve the user request and agreed clarifications separately from technical choices. Describe the current and intended behavior, required starting conditions and invariants. Include binding constraints inline, even when linked by ADR ID. Keep rationale and project history in the ADR.
 - **Target Files** — Name confirmed paths, identify proposed new paths, and explain each file's responsibility. For existing files, inspect the relevant code and describe the exact area or contract to change. Do not present guessed paths or unverified current behavior as facts.
 - **Non-Goals** — List plausible work deliberately outside the current scope.
 - **Test Spec** — Specify the tests to write and run before production edits, using the case format below.
 - **Implementation Steps** — Give numbered edits in execution order, using the instructions below.
 - **Verification** - Define each V check from project instructions and tooling, including working directory, prerequisites, phase, command, expected exit code, case counts or IDs, allowed skips, artifacts and failure action. Include applicable full suite, static, build and audit checks. State unavailable checks and manual evidence explicitly.
-- **Acceptance Criteria** — Give each observable requirement a checkbox ID (`AC1`, etc.), a pass/fail condition, and the corresponding test and step IDs. Include final regression, build, and static checks as applicable. For anything that cannot be automated, explain the limitation and give exact setup, manual actions, and expected observations.
+- **Acceptance Criteria** - Give each observable requirement a checkbox ID (`AC1`, etc.), a pass/fail condition and at least one defined V ID on the checkbox line. Include relevant T and S IDs. For manual criteria define a V check with setup, actions and observable results. Explain why automation is unavailable.
 
 ### Test Spec detail
 
@@ -72,7 +70,7 @@ For each case or parameter row, specify:
 
 ### Implementation step detail
 
-Start with `create-test` for the entire Test Spec and independent `test-review` against this plan. For `implement-plan`, plan the smallest ordered production edits that turn the specified failures green. For each step (`S1`, etc.):
+Map each step to the cases to create and review before its production edits. Specify the required starting state, checks due at this step and checks deferred until integration. For `implement-plan`, plan the smallest ordered production edits that turn the specified failures green. For each step (`S1`, etc.):
 
 1. State existing and required behavior, exact repository-relative path, operation (create/update/remove), protected boundaries and stop conditions for mismatches. Name the existing symbol or insertion point, and exact new or changed signature, types, defaults, imports, dependencies, and callers as applicable. Identify existing helpers to reuse by name and path.
 2. Walk through the code in execution order. Specify each branch predicate, validation precedence, field mapping, transformation, state transition, side effect and its timing, failure propagation or rollback, and exact output where relevant. Include wiring through the entry point and downstream consumers. Use concrete code snippets or branch-by-branch pseudocode wherever prose leaves room for different implementations.
@@ -88,7 +86,7 @@ For example, replace “validate the limit and test edge cases” with this leve
 
 ## Record architectural decisions
 
-Only strong planning workflows and the single-model bug-fix workflow may write ADRs. Assess reversal cost, whether the choice would be hard to understand without context, and concrete trade-offs. Record an ADR when all three apply or project rules require one. Skip routine edits. Evaluate agreed material changes to data models, architecture, dependencies or services, authentication or authorization, state management, and API contracts. Keep `decision_ids: []` if no ADR applies. Use existing relevant ADR IDs for unchanged decisions.
+Only `make-it-specific` and `bug-fix` may write ADRs. Assess reversal cost, missing context and concrete trade-offs. Record an ADR when all three apply or project rules require one. Skip routine edits. Evaluate agreed material changes to architecture, data, dependencies, services, authentication, authorization, state management and API contracts. Use existing relevant ADR IDs for unchanged decisions and `decision_ids: []` when none apply.
 
 For each new ADR, append a record to `.taha/.ai/decisions.json`. If missing, initialize it with `{"version": 1, "decisions": []}` before adding the record. Preserve unrelated entries. Include these fields.
 
@@ -103,4 +101,6 @@ When replacing an existing decision, keep the old record and set its `status` to
 
 ## Finish
 
-Include cross-part integration criteria and checks in split plans. Resolve scripts relative to this skill directory. Run `python ../scripts/validate_plan.py <plan-path>` for each saved part and `python ../scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff. Report the mode, changed and preserved behavior, plan paths, any new ADR IDs, and relevant missing context. Leave the final feasibility check to a separate `plan-review` request.
+Include integration criteria and checks for split plans. Resolve scripts relative to this skill directory. Run `python ../scripts/validate_plan.py <plan-path>` for each saved part and `python ../scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
+
+Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan filenames, step IDs, ADR IDs and any unresolved issue.

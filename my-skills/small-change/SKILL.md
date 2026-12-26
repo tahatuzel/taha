@@ -5,8 +5,6 @@ description: Make a simple edit in up to three files without a plan when no test
 
 # Small Change
 
-Role: Low-cost model.
-
 Use English for all user communication.
 
 ## Check the scope
@@ -20,7 +18,7 @@ Use this workflow for an obvious typo or label correction, a copy or translation
 Stop if the change needs more than three files, requires new or modified tests, touches business logic, a data model, or an API, adds behavior, or requires root-cause analysis. Check this boundary before editing and again if the work expands. Explain the scope issue and suggest one skill for the user to invoke manually.
 
 - `make-it-specific` to plan a new capability, revise intended behavior or amend a blocked plan.
-- `implement-plan` for production edits after a Feasible test-review verdict.
+- `implement-plan` for production edits for the selected plan.
 - `bug-fix` for a defect that needs diagnosis.
 
 ## Edit and verify

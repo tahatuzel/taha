@@ -5,7 +5,7 @@ description: Onboard an existing repository by filling its root AGENTS.md with p
 
 # Learn
 
-Role: Strong model. Use English for project instructions and communication.
+Use English for project instructions and communication.
 
 Resolve the requested project or current directory to its Git root. Default to both outputs. For an explicit map-only request (including a structural refresh after implementation), skip AGENTS.md edits. For instructions-only requests skip mapping. Leave application code, global instructions and other project records untouched.
 

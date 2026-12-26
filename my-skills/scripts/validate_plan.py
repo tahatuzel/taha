@@ -104,6 +104,10 @@ def check_body(body):
             if item in defined:
                 raise ValueError(f"duplicate ID {item}")
             defined.add(item)
+    for line in sections["Acceptance Criteria"].splitlines():
+        criterion = re.match(r"- \[[ xX]\] (AC[1-9]\d*)\b", line)
+        if criterion and not defined.intersection(re.findall(r"\bV\d+\b", line)):
+            raise ValueError(f"{criterion[1]}: expected a defined verification ID on the checkbox line")
     missing = set(re.findall(r"\b(?:AC|T|S|V)\d+\b", body)) - defined
     if missing:
         raise ValueError("undefined references: " + ", ".join(sorted(missing)))

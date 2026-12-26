@@ -16,7 +16,11 @@ updated_at: "2026-12-04"
 
 ## Goal
 
-The existing export-titles CLI writes raw comma-joined fields without a header. Produce UTF-8 CSV on stdout with a title header, LF endings and one field per task in list order. No prerequisites from other plans.
+User requirement: Export task titles as UTF-8 CSV on stdout with a title header, LF endings and one field per task in list order.
+
+Baseline: The existing export-titles CLI writes raw comma-joined fields without a header. No prerequisite plans.
+
+Invariants: Preserve list order, storage contents and existing error propagation.
 
 ## Target Files
 
