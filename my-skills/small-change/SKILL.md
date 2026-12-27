@@ -27,4 +27,4 @@ Make the smallest complete edit. Leave plans and ADRs alone. Inspect the diff to
 
 Use a targeted syntax check, lint, typecheck, or build when it provides useful evidence. Do not write or change tests, fixtures or snapshots. Skip the full test suite and interactive computer or browser control.
 
-Report what changed and which checks ran. If the review was limited to the diff, say so.
+Report what changed and which checks ran. If the review was limited to the diff, say so. After a successful change, suggest `$review` for the same working tree changes. Leave invocation to the user.

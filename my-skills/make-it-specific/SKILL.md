@@ -103,4 +103,4 @@ When replacing an existing decision, keep the old record and set its `status` to
 
 Include integration criteria and checks for split plans. Resolve scripts relative to this skill directory. Run `python ../scripts/validate_plan.py <plan-path>` for each saved part and `python ../scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
 
-Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan filenames, step IDs, ADR IDs and any unresolved issue.
+Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan filenames, step IDs, ADR IDs and any unresolved issue. After validation, suggest `$plan-review` for the saved plan. Leave invocation to the user.

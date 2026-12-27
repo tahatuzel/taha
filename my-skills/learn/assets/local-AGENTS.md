@@ -17,6 +17,30 @@
 | `[test directory]` | [Test suites, fixtures, and test placement] |
 | `[configuration directory or files]` | [Build, tooling, or deployment configuration] |
 
+## Project Knowledge
+
+Consult relevant files under `.taha/.ai/` when available. Verify implementation details against current sources.
+
+| File | When to read |
+| --- | --- |
+| `repo_map.md` | Locate unfamiliar modules, symbols and dependencies. |
+| `vision.md` | Check product goals and feature scope. |
+| `decisions.json` | Check architectural constraints before changing affected components. |
+| `glossary.md` | Resolve unfamiliar domain terms. |
+| `plans/` | Follow the selected plan for planned work. |
+
+## Architecture
+
+- [Entry points, data flow, module ownership and integration boundaries]
+
+## Coding Conventions
+
+- [Recurring implementation and testing patterns with representative paths]
+
+## Development Constraints
+
+- [Verified pitfalls, generated files and required companion changes with evidence]
+
 ## Project Commands
 
 <!-- Fill these tables once per project. Use exact, non-interactive commands. Keep <file> and <case> as runtime arguments and provide an example below. Duplicate rows for separate services or packages. Use "Not configured" for unavailable checks and "Not applicable" for irrelevant tasks. -->

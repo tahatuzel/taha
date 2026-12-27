@@ -25,4 +25,4 @@ Implement only the selected part or plan. Leave the final pre-commit assessment 
 
 ## Report
 
-Summarize the implemented steps, verification commands, observed results and execution blockers. If the change affected paths, symbols or imports, recommend running `$learn map-only` manually to refresh `.taha/.ai/repo_map.md`. Keep all related skills user-invoked in v1.
+Summarize the implemented steps, verification commands, observed results and execution blockers. After successful verification, suggest `$review` for the same plan and scope. Leave invocation to the user.

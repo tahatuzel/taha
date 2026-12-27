@@ -14,7 +14,19 @@ These defaults apply across repositories. Follow the user's explicit instruction
 - Before substantial work, check the target repository root for `.taha/.ai/repo_map.md`, `.taha/.ai/vision.md`, and `.taha/.ai/decisions.json`.
 - Read `repo_map.md` first when available. Use it to locate relevant files and symbols, then confirm them in the current tree.
 - Read the relevant sections of `vision.md` for product scope and `decisions.json` for architectural constraints. Consult `.taha/.ai/glossary.md` for unfamiliar domain terms and the relevant file in `.taha/.ai/plans/` for task requirements.
-- If a context file is missing, continue with the user request and current repository evidence. In the v1 `.taha/.ai/` workflow, leave skill chaining and `learn` refreshes to the user's manual invocation.
+- If a context file is missing, continue with the user request and current repository evidence. Use the local knowledge guide when available.
+
+## Manual workflows
+
+Follow the user's selected workflow. Each step is user-invoked. Advance after successful checks or a positive review verdict for the same scope. Resolve blockers before continuing. Preserve verdict-only reports.
+
+- Initial setup: `$learn` then `$create-vision`.
+- Large feature: `$make-it-specific` -> `$plan-review` -> `$create-test` -> `$test-review` -> `$implement-plan` -> `$review` -> `$commit`.
+- Small change: `$small-change` -> `$review` -> `$commit`.
+- Bug fix: `$bug-fix` -> `$review` -> `$commit`.
+- Major upstream changes: after the user's `git pull`, run `$learn` on request.
+
+`$learn` reconciles the whole repository. `$commit` updates guidance for the selected diff and regenerates the map directly before committing. No separate map refresh is needed in the normal workflow.
 
 ## Code changes
 
