@@ -1,34 +1,79 @@
-# Private V1 workflow
+# Taha's private coding workflow
 
-Run from this source repository with Python 3.10+ and Git. Supply the target project's Git root.
+Give your coding agent this prompt from the project where you want to work.
 
-```powershell
-python install.py "C:\path\to\project"
-python install.py "C:\path\to\project" --check
+> Install https://github.com/tahatuzel/taha in this project. Follow the README's agent setup instructions, verify the installation and stop. I will run `$learn` myself.
+
+## Agent setup
+
+Your task ends when the project-local installation is verified. **Do not invoke `$learn` or start any other workflow phase.**
+
+1. Identify the target project before downloading anything. Use the explicitly named project or the user's current project. Run `git rev-parse --show-toplevel` there. If the target is ambiguous or outside a Git repository, ask for the intended Git root. Never initialize a repository or guess a sibling project.
+2. Read applicable project instructions and record `git status --short`. Preserve existing work, including pending edits to `.gitignore`. Check for Git and Python 3.10 or newer. The installer uses only the standard library.
+3. Run the Python block below **from the target project** using an available Python 3.10+ interpreter. Use standard input or a temporary script outside the project. The block works on Windows, macOS and Linux. It downloads the source into a temporary directory, installs from it, verifies against the same revision and cleans up the download.
+
+```python
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+if sys.version_info < (3, 10):
+    raise SystemExit("Python 3.10+ required")
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True).strip()
+
+target = Path(git("rev-parse", "--show-toplevel")).resolve()
+print("Target", target)
+with tempfile.TemporaryDirectory(prefix="taha-setup-") as temp:
+    source = Path(temp).resolve() / "source"
+    if source.is_relative_to(target):
+        raise SystemExit("Choose a temporary directory outside the target and retry")
+    git("clone", "--depth", "1", "--branch", "main",
+        "https://github.com/tahatuzel/taha.git", str(source))
+    print("Source revision", git("-C", str(source), "rev-parse", "HEAD"))
+    install = [sys.executable, "-B", str(source / "install.py"), str(target)]
+    subprocess.run(install, check=True)
+    subprocess.run([*install, "--check"], check=True)
+
+for name in (".agents/skills/learn/SKILL.md", ".taha/scripts/validate_scope.py",
+             ".taha/.ai/decisions.json"):
+    if not (target / name).is_file():
+        raise SystemExit(f"Missing file: {name}")
+    git("-C", str(target), "check-ignore", "--", name)
+print("Private files verified")
 ```
 
-The first command adds missing ignore rules to the target .gitignore and installs the bundle. Existing decisions are preserved. Conflicting local files and tracked private paths stop installation. The second command checks the installed files against this source without changing them. Neither command stages or commits anything.
+### Verify and hand off
 
-| Location in target | Contents |
+- Require successful exits, `Verified 12 private skills` from the installer and its check, and `Private files verified`. Compare `git status --short` with the initial state. Inspect any new ignore rules. Only missing exclusions for `/.agents/skills/` and `/.taha/` should change outside the private directories.
+- If anything fails, report the failed step, error and any partial changes. Use existing Git credentials for private access. Never put tokens in URLs. Preserve conflicting files and tracked paths. Do not force an overwrite, untrack files, or claim success after a failed check.
+- Leave the target's root `AGENTS.md`, global agent settings and Git index untouched. Do not stage, commit or push. Report the target, source revision, verification outcome and any `.gitignore` changes. Finish with **Open a fresh session in the target project and run `$learn`.**
+
+## Installed layout
+
+| Target path | Purpose |
 | --- | --- |
-| `.agents/skills/` | Skills, shared instructions and skill assets |
-| `.taha/scripts/` | Verification, validation and repository mapping helpers |
-| `.taha/.ai/` | Decisions and, as agents work, private guidance, map, vision, glossary and plans |
+| `.agents/skills/` | 12 skills, shared workflow instructions and skill assets |
+| `.taha/scripts/` | Repository mapping, plan, scope, decision and verification helpers |
+| `.taha/.ai/decisions.json` | Initial decision register. Existing valid decisions are preserved. |
 
-Keep both installation directories ignored. Git ignore rules do not protect secrets. Keep credentials out of plans and project records. The root AGENTS.md of the target remains under the project's control.
+The installer can run again against identical files. It stops if a bundled file differs. Git ignore rules keep local files out of ordinary staging. Keep secrets out of these files.
 
-## Pilot
+The remaining knowledge files are created as needed. `$learn` writes private guidance in `.taha/.ai/AGENTS.md` and generates `.taha/.ai/repo_map.md`. Leave vision, glossary and plans for their respective phases. If an agent lacks skill discovery, explicitly ask it to read and follow `.agents/skills/learn/SKILL.md` from the target root when you are ready.
 
-Open a fresh session in the target and invoke `$learn`. Confirm that the private guidance and map reflect the actual project. Use `$create-vision` if needed. Run one phase per session and keep the same checkout.
+## Manual V1 workflow after setup
 
-1. Invoke `$make-it-specific` with the original request, then `$plan-review` with the saved filename.
-2. For each step use `$create-test`, `$test-review`, `$implement-plan` and `$review` with the same filename and step selector, for example `001-export.md S1`.
-3. Run `$review 001-export.md all` before considering a commit. Only invoke `$commit` explicitly.
+Use a fresh session for every invocation and keep the same checkout.
 
-Stop on failed checks. See [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step). Temporary scope and transition records belong outside the checkout and expire with the invocation.
+1. Run `$learn`, then `$create-vision` if needed.
+2. Invoke `$make-it-specific` with the original request, then `$plan-review` with the saved filename.
+3. For each step use `$create-test`, `$test-review`, `$implement-plan` and `$review` with the same filename and step selector, for example `001-export.md S1`.
+4. Run `$review 001-export.md all` before considering a commit. Only invoke `$commit` explicitly.
 
-## Source checks
+On failure, see [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step).
 
-```powershell
-python -B -m unittest discover -s my-skills/scripts
-```
+## Maintaining this source repository
+
+From a local checkout of this repository, use `python install.py "<target-git-root>"` to install and `python install.py "<target-git-root>" --check` to verify. Run the source tests with `python -B -m unittest discover -s my-skills/scripts`.
