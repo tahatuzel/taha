@@ -9,6 +9,8 @@ from pathlib import Path
 import stat
 import subprocess
 
+PROTECTED = (".taha", ".agents/skills")
+
 
 def git(*args):
     return subprocess.check_output(["git", "--no-optional-locks", *args])
@@ -37,6 +39,9 @@ def snapshot(root):
         index.setdefault(os.fsdecode(name), []).append(info.decode("ascii"))
     others = git("ls-files", "--others", "--exclude-standard", "-z")
     paths = index.keys() | {os.fsdecode(name) for name in others.split(b"\0") if name}
+    # Query these paths without Git's standard excludes, even in private installs.
+    private = git("ls-files", "--others", "-z", "--", *PROTECTED)
+    paths.update(os.fsdecode(name) for name in private.split(b"\0") if name)
     files = {}
     for name in sorted(paths):
         path = root / name
@@ -75,7 +80,8 @@ def main():
                 parser.error("Invalid baseline")
             for name in sorted(old.keys() | new.keys()):
                 if old.get(name) != new.get(name):
-                    if area == "index" or name not in args.allow:
+                    protected = any(name == p or name.startswith(p + "/") for p in PROTECTED)
+                    if area == "index" or protected or name not in args.allow:
                         violations.append(f"{area} {name!r}")
         print("OUT_OF_SCOPE" if violations else "IN_SCOPE", *violations, sep="\n")
         return int(bool(violations))

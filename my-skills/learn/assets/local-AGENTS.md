@@ -1,6 +1,6 @@
 # Project Instructions
 
-<!-- Copy this template to the project root as AGENTS.md. Replace bracketed fields with verified project facts. Remove optional entries that do not apply. Mark a missing verification command as "Not configured". Link to the authoritative config or runbook when details already live there. -->
+<!-- Copy this template to .taha/.ai/AGENTS.md in the target repository. Replace bracketed fields with verified project facts. Remove optional entries that do not apply. Mark a missing verification command as "Not configured". Link to the authoritative config or runbook when details already live there. -->
 
 ## Stack
 

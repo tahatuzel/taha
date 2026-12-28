@@ -2,6 +2,8 @@
 
 The user invokes one phase per session and manages transitions. Use the current checkout. Never require earlier conversations, review receipts or execution state. Do not start another phase.
 
+Read the private project guidance in `.taha/.ai/AGENTS.md` when present alongside applicable repository instructions. Use installed skills under `.agents/skills/` and Python helpers under `.taha/scripts/`. Keep private records out of the index. For a failed phase consult [failure routing](execution.md#failure-routing) without changing the phase's report format.
+
 - Resolve a bare filename exactly under `.taha/.ai/plans/` at the target Git root. Select only that file, even if siblings share its work ID. Read siblings only for relevant prerequisites and integration contracts. Never substitute another file for a missing filename.
 - Also accept supplied plan text, an explicit path or an unambiguous ID or slug. An explicit whole-work review may span parts. Before editing a multi-part work, require the specific file.
 - Use `<filename>.md [S<n>|all]` for every plan phase. A single existing step ID such as `S2` narrows the phase to that step, its linked tests, criteria and checks due at that point. Inspect prerequisites without performing other steps. Respect expected intermediate results. Never claim whole-plan completion from a step result.

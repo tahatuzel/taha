@@ -1,6 +1,6 @@
 # Project Instructions
 
-<!-- Copy this template to the project root as AGENTS.md. Replace bracketed fields with verified project facts. Remove optional entries that do not apply. Mark a missing verification command as "Not configured". Link to the authoritative config or runbook when details already live there. -->
+<!-- Copy this template to .taha/.ai/AGENTS.md in the target repository. Replace bracketed fields with verified project facts. Remove optional entries that do not apply. Mark a missing verification command as "Not configured". Link to the authoritative config or runbook when details already live there. -->
 
 ## Stack
 
@@ -92,6 +92,17 @@ Use one-shot commands that exit when finished. Run checks against the designated
 | Build | `[build command]` | [expected artifact path] |
 | Audit dependencies and security | `[audit command]` | [failure threshold] |
 | Stop test services | `[test shutdown command]` | [test-only resources] |
+
+### Application behavior
+
+| Scenario and entry point | Test setup and exact one-shot command | Expected observable result | Evidence and limitations |
+| --- | --- | --- | --- |
+| [User action or job with concrete input] | [Working directory, fixture and command] | [Exit code and stable output, response, artifact or state change] | [Source paths, mocked boundaries, inspected or executed] |
+
+- Runner evidence: [Stable output flags or report format and path, case identity, assertion failure, pass, skip and zero-test signals]
+- Repeatable inputs: [Clock, timezone, random seed and fixture controls]
+- State isolation: [Temporary workspace, disposable test database, reset and cleanup before reruns]
+- External dependencies: [Local fakes or sandbox services, network restrictions and remaining variability]
 
 ### Planned changes
 

@@ -8,14 +8,27 @@ Use the named files, symbols, helpers and prescribed operations. Follow local co
 
 ## Scope check
 
-From the target Git root, resolve scripts/validate_scope.py relative to this document. Use a fresh private temporary file outside the worktree for each pass. Capture before edits and check after verification, including on early exit.
+From the target Git root use `.taha/scripts/validate_scope.py`. Use a fresh private temporary file outside the worktree for each pass. Capture before edits and check after verification, including on early exit.
 
 ```text
-python "<script>" snapshot "<baseline>"
-python "<script>" check "<baseline>" --allow "<path>" --allow "<another-path>"
+python -B .taha/scripts/validate_scope.py snapshot "<baseline>"
+python -B .taha/scripts/validate_scope.py check "<baseline>" --allow "<path>" --allow "<another-path>"
 ```
 
-Repeat --allow only for exact repository-relative paths authorized for this phase. Inspect the actual diff and new files too, including changes within previously dirty files. Check ignored outputs separately. Report unexpected changes without reverting them or assuming authorship. If the tool is unavailable, record the limitation and compare before/after contents manually. Stop if scope cannot be established.
+Repeat --allow only for exact repository-relative paths authorized for this phase. The snapshot includes ignored `.taha/` and `.agents/skills/` files. Neither may be allowlisted. Inspect the actual diff and new files too, including changes within previously dirty files. Check ignored outputs separately. Report unexpected changes without reverting them or assuming authorship. If the tool is unavailable, record the limitation and compare before/after contents manually. Stop if scope cannot be established.
+
+## Failure routing
+
+Stop at the affected step and leave the next invocation to the user. Keep the original request and expected behavior fixed during diagnosis.
+
+| Evidence | Next action |
+| --- | --- |
+| Ambiguous intent or conflicting requirements | Resolve with the user before a planning amendment and plan review. |
+| Missing prerequisite or incorrect plan assumption | Verify the prerequisite or amend via `$make-it-specific`, then repeat `$plan-review`. |
+| Wrong assertion, missing coverage or unexpected pass | Request independent `$test-review`. Correct defective tests via `$create-test` and repeat test review. For an interrupted edit follow [recovery](verification.md#recover-an-interrupted-step) first. |
+| Production defect with sound tests | Retry the affected `$implement-plan` step using recovery if edits remain. For an independent bug outside this plan use `$bug-fix`. |
+| Missing tool, service or fixture setup | Restore the documented environment and rerun the affected phase. |
+| Scope violation, ambiguous ownership or exhausted retries | Preserve the checkout. Escalate for independent diagnosis before any more edits. |
 
 ## Chat handoff
 

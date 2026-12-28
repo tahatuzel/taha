@@ -11,7 +11,7 @@ These defaults apply across repositories. Follow the user's explicit instruction
 
 ## Project context
 
-- Before substantial work, check the target repository root for `.taha/.ai/repo_map.md`, `.taha/.ai/vision.md`, and `.taha/.ai/decisions.json`.
+- Before substantial work, check the target repository root for private guidance in `.taha/.ai/AGENTS.md`, `.taha/.ai/repo_map.md`, `.taha/.ai/vision.md`, and `.taha/.ai/decisions.json`.
 - Read `repo_map.md` first when available. Use it to locate relevant files and symbols, then confirm them in the current tree.
 - Read the relevant sections of `vision.md` for product scope and `decisions.json` for architectural constraints. Consult `.taha/.ai/glossary.md` for unfamiliar domain terms and the relevant file in `.taha/.ai/plans/` for task requirements.
 - If a context file is missing, continue with the user request and current repository evidence. Use the local knowledge guide when available.

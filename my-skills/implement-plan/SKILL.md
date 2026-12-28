@@ -16,6 +16,7 @@ Implement only the selected part or plan. Leave the final pre-commit assessment 
 - Work from the target repository root. Read applicable `AGENTS.md` files for project rules and test and build commands.
 - Follow the [plan and step selection rules](../plan-scope.md). Read the selected scope and relevant active ADR constraints.
 - Use the goal, non-goals, test spec, and acceptance criteria to guide implementation. Report any material conflict as BLOCKED.
+- If the selected slice already has production edits or the user is resuming work, follow [interrupted-step recovery](../verification.md#recover-an-interrupted-step) before making any change. Never repeat completed edits or reset the checkout to manufacture Red.
 
 ## Implement and verify
 

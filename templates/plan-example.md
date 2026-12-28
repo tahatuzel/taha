@@ -16,6 +16,8 @@ updated_at: "2026-12-04"
 
 ## Goal
 
+Save the original request in `001-request.txt` beside this plan.
+
 User requirement: Export task titles as UTF-8 CSV on stdout with a title header, LF endings and one field per task in list order.
 
 Baseline: The existing export-titles CLI writes raw comma-joined fields without a header. No prerequisite plans.
@@ -33,7 +35,7 @@ No changes to command registration, storage, task filtering, stderr or exit code
 
 ## Test Spec
 
-Use the existing isolated in-memory fixture from `tests/helpers/cli.ts`. In each case import and call `await runCli(["export-titles"], titles)` with the string array below. The helper seeds a fresh store and returns captured stdout as a string, then restores streams and clears the store. Assign the result to `stdout`. Run V1 before production edits.
+Use the existing isolated in-memory fixture from `tests/helpers/cli.ts`. In each case import and call `await runCli(["export-titles"], titles)` with the string array below. The helper seeds a fresh store and returns captured stdout as a string, then restores streams and clears the store. Assign the result to `stdout`. Run V1 and V2 before production edits.
 
 ### T1 - Quote and preserve order
 
@@ -47,29 +49,46 @@ Add test `writes header only` for AC2. Use `[]`. Assert `expect(stdout).toBe("ti
 
 ### S1 - Update exportTitles in src/cli.ts
 
-Keep the existing signature and `await listTasks()` from `src/tasks.ts`, including error propagation. Replace only the raw join and stdout write. Initialize rows with `["title"]`. For each task in result order, append its title unchanged unless `/[",\r\n]/` matches. In that case replace each `"` with `""`, then wrap the field in double quotes. Write `rows.join("\n") + "\n"` once via the existing `process.stdout.write`. Stop for a missing helper or changed task shape. Rerun V1 expecting T1 and T2 Green, then V2 and V3.
+Keep the existing signature and `await listTasks()` from `src/tasks.ts`, including error propagation. Replace only the raw join and stdout write. Initialize rows with `["title"]`. For each task in result order, append its title unchanged unless `/[",\r\n]/` matches. In that case replace each `"` with `""`, then wrap the field in double quotes. Write `rows.join("\n") + "\n"` once via the existing `process.stdout.write`. Stop for a missing helper or changed task shape. Rerun V1 and V2 expecting T1 and T2 Green, then run the full suite and build.
 
 ## Verification
 
-Example commands assume repository root, Node 22 and installed locked dependencies. Confirm against the target checkout. Stop and report unexpected results with the failing command and output.
+Run from the repository root with Node 22 and installed locked dependencies. This example assumes an existing `tests/run-case.mjs` Vitest adapter. Confirm its path and output against the target checkout. It must run exactly one matching case, reject skipped or missing cases, and report the case name with the observed assertion outcome. Setup and discovery errors must produce distinct failures. Stop and report any mismatch.
 
-### V1 - Focused cases
+### V1 - Special characters and order
 
-`npm test -- --run tests/cli.test.ts -t export-titles`. Before S1 expect exit 1 with the two specified assertion failures. After S1 expect exit 0 with both passing. No skipped target cases.
+```json
+{
+  "step": "S1",
+  "test": "T1",
+  "transition": "red_to_green",
+  "test_files": ["tests/cli.test.ts", "tests/helpers/cli.ts", "tests/run-case.mjs"],
+  "command": ["node", "tests/run-case.mjs", "tests/cli.test.ts", "export-titles", "quotes special titles"],
+  "red": {"exit": 1, "stdout": "quotes special titles FAIL expected CSV but received raw joined titles"},
+  "green": {"exit": 0, "stdout": "quotes special titles PASS"}
+}
+```
 
-### V2 - Regression suite
+### V2 - Empty input
 
-After S1 run `npm test -- --run`. Expect exit 0, all existing tests and both new cases passing without skips.
+```json
+{
+  "step": "S1",
+  "test": "T2",
+  "transition": "red_to_green",
+  "test_files": ["tests/cli.test.ts", "tests/helpers/cli.ts", "tests/run-case.mjs"],
+  "command": ["node", "tests/run-case.mjs", "tests/cli.test.ts", "export-titles", "writes header only"],
+  "red": {"exit": 1, "stdout": "writes header only FAIL expected header but received empty output"},
+  "green": {"exit": 0, "stdout": "writes header only PASS"}
+}
+```
 
-### V3 - Build
-
-After S1 run `npm run build`. Expect exit 0 and generated `dist/cli.js`.
+After both checks pass for S1, run `npm test -- --run`. Expect exit 0 with all existing tests and both new cases passing without skips. Run `npm run build`. Expect exit 0 and generated `dist/cli.js`.
 
 ## Acceptance Criteria
 
 - [ ] AC1 - Exported titles retain order and special characters in valid one-column CSV (T1, S1, V1).
-- [ ] AC2 - Empty input produces only the header and LF (T2, S1, V1).
-- [ ] AC3 - Both cases pass with the full suite and CLI build (T1, T2, S1, V2, V3).
+- [ ] AC2 - Empty input produces only the header and LF (T2, S1, V2).
 
 <!--
 Architecture decision record (ADR) guidance for .taha/.ai/decisions.json

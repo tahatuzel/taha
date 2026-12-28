@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Running private helpers must not change the scope snapshot.
+sys.dont_write_bytecode = True
 from validate_plan import validate
 
 

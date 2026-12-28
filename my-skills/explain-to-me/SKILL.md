@@ -5,6 +5,8 @@ description: Create a standalone HTML onboarding guide under .taha/.ai/ explaini
 
 # Explain To Me
 
+Read private project guidance in `.taha/.ai/AGENTS.md` when present alongside applicable repository instructions.
+
 Write the entire guide in English, including headings, navigation and diagram labels. Set `<html lang="en">`. Keep identifiers and commands verbatim.
 
 ## Trace the running system

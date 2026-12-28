@@ -5,6 +5,8 @@ description: Plan a new feature or refactor, update the intended behavior of an 
 
 # Make It Specific
 
+Read private project guidance in `.taha/.ai/AGENTS.md` when present alongside applicable repository instructions.
+
 Produce an implementation plan under `.taha/.ai/plans/` and record agreed architectural decisions. Use English for documents and communication. Plan test-first work. The user invokes each phase separately. Leave execution readiness to `plan-review`, test creation and execution to later phases.
 
 ## Establish the specification
@@ -105,6 +107,6 @@ When replacing an existing decision, keep the old record and set its `status` to
 
 ## Finish
 
-Include integration criteria and checks for split plans. Resolve scripts relative to this skill directory. Run `python ../scripts/validate_plan.py <plan-path>` for each saved part and `python ../scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
+Include integration criteria and checks for split plans. Run scripts from the target Git root. Run `python .taha/scripts/validate_plan.py <plan-path>` for each saved part and `python .taha/scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
 
 Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan and request filenames, step IDs, ADR IDs and any unresolved issue. After validation, suggest `$plan-review` for the saved plan. Leave invocation to the user.

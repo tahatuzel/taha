@@ -5,6 +5,8 @@ description: Make a simple edit in up to three files without a plan when no test
 
 # Small Change
 
+Read private project guidance in `.taha/.ai/AGENTS.md` when present alongside applicable repository instructions.
+
 Use English for all user communication.
 
 ## Check the scope
