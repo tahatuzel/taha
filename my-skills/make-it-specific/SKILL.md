@@ -59,6 +59,8 @@ Assign local IDs anew for each part based on its actual cases and checks. Never 
 - **Verification** - Define each V check from project instructions and tooling, including working directory, prerequisites, phase, command, expected exit code, case counts or IDs, allowed skips, artifacts and failure action. Include applicable full suite, static, build and audit checks. State unavailable checks and manual evidence explicitly.
 - **Acceptance Criteria** - Give each observable requirement a checkbox ID (`AC1`, etc.), a pass/fail condition and at least one defined V ID on the checkbox line. Include relevant T and S IDs. For manual criteria define a V check with setup, actions and observable results. Explain why automation is unavailable.
 
+Read [verification specifications](../verification.md) and include one JSON block per V. Use the application checks discovered by `$learn` when available. Plan each S as a vertical slice from a callable entry point to an observable outcome, including all necessary layers. Give each slice its own focused check. Combine scaffolding with the behavior that proves it. For a new entry point, plan an executable assertion through an existing boundary or a deliberate presence assertion before edits. Flag an unavailable baseline as a blocker.
+
 ### Test Spec detail
 
 Inspect nearby tests, fixtures, runner configuration, and project scripts. Give the working directory, prerequisites, exact focused and full check commands, and expected outcomes. Distinguish verified commands from proposed commands for new targets. Reuse shared setup within the plan. Cover success, boundaries on both sides of a limit, invalid inputs, dependency failures, and preserved behavior wherever applicable.
@@ -68,7 +70,7 @@ For each case or parameter row, specify:
 1. **Identity and coverage** — Assign a test ID (`T1`, etc.), criterion ID, test path, suite, test name, level, and the specific behavior or regression it detects. Identify tests to add, extend, or keep passing.
 2. **Arrange and act** — Give literal fixture values and initial state, controlled clock or randomness, stub responses or failures, isolation and cleanup as needed. Name the exact interface and show the call, request, or ordered user actions with concrete inputs.
 3. **Assert** — For each condition write the actual expression, matcher, and exact expected value or precise invariant in the project's assertion syntax where available. Include relevant return values, error types and fields, persisted state, emitted events, call arguments and counts, and effects that must **not** occur. Derive expectations from the contract independently of production logic.
-4. **Red** — Predict the failing assertion and cause for pending behavior. Mark existing behavior expected to stay green. Identify missing entry points that block observing the assertion and the step after which to rerun it. Setup, discovery, and import failures do not prove the intended Red.
+4. **Red** — Predict the failing assertion and cause for pending behavior. Mark existing behavior expected to stay green. Resolve missing entry points in the test design. Setup, discovery, and import failures do not prove the intended Red.
 
 ### Implementation step detail
 

@@ -93,6 +93,17 @@ Use one-shot commands that exit when finished. Run checks against the designated
 | Audit dependencies and security | `[audit command]` | [failure threshold] |
 | Stop test services | `[test shutdown command]` | [test-only resources] |
 
+### Application behavior
+
+| Scenario and entry point | Test setup and exact one-shot command | Expected observable result | Evidence and limitations |
+| --- | --- | --- | --- |
+| [User action or job with concrete input] | [Working directory, fixture and command] | [Exit code and stable output, response, artifact or state change] | [Source paths, mocked boundaries, inspected or executed] |
+
+- Runner evidence: [Stable output flags or report format and path, case identity, assertion failure, pass, skip and zero-test signals]
+- Repeatable inputs: [Clock, timezone, random seed and fixture controls]
+- State isolation: [Temporary workspace, disposable test database, reset and cleanup before reruns]
+- External dependencies: [Local fakes or sandbox services, network restrictions and remaining variability]
+
 ### Planned changes
 
 - During planning, copy the applicable commands into the plan with concrete selectors, working directories, prerequisites and expected outcomes. Assign verification IDs within each part.

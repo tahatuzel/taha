@@ -84,8 +84,79 @@ def check_dependencies(path, work_id):
     TopologicalSorter(graph).prepare()
 
 
+def unique_keys(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate JSON key")
+    return result
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip()) and "\0" not in value
+
+
+def check_specs(sections, blocks, defined):
+    specs = {}
+    covered = set()
+    steps = re.split(r"^### (S[1-9]\d*) [-—] ", sections["Implementation Steps"], flags=re.M)
+    cases = {sid: set(re.findall(r"\bT\d+\b", content))
+             for sid, content in zip(steps[1::2], steps[2::2])}
+    section = sections["Verification"]
+    parts = re.split(r"^### (V[1-9]\d*) [-—] \S.*$", section, flags=re.M)
+    if "\0" in parts[0]:
+        raise ValueError("verification JSON must follow a V heading")
+    for vid, content in zip(parts[1::2], parts[2::2]):
+        indices = re.findall(r"\0(\d+)\0", content)
+        if len(indices) != 1:
+            raise ValueError(f"{vid}: expected one json block")
+        try:
+            spec = json.loads(blocks[int(indices[0])], object_pairs_hook=unique_keys)
+        except ValueError as exc:
+            raise ValueError(f"{vid}: {exc}") from exc
+        if not isinstance(spec, dict):
+            raise ValueError(f"{vid}: expected JSON object")
+        specs[vid] = spec
+        if set(spec) == {"manual"} and nonempty(spec["manual"]):
+            continue
+        required = {"step", "test", "command", "green"}
+        if set(spec) not in (required, required | {"red"}):
+            raise ValueError(f"{vid}: expected step, test, command, green and optional red")
+        for key, prefix in (("step", "S"), ("test", "T")):
+            ref = spec[key]
+            if not nonempty(ref) or not ref.startswith(prefix) or ref not in defined:
+                raise ValueError(f"{vid}: invalid {key} reference")
+            covered.add(ref)
+        if spec["test"] not in cases[spec["step"]]:
+            raise ValueError(f"{vid}: test not referenced by its implementation step")
+        command = spec["command"]
+        if not isinstance(command, list) or not command or not all(map(nonempty, command)):
+            raise ValueError(f"{vid}: expected command argument array")
+        for phase in ("green", "red"):
+            if phase not in spec:
+                continue
+            result = spec[phase]
+            if (not isinstance(result, dict) or set(result) != {"exit", "stdout"}
+                    or not nonempty(result["stdout"]) or type(result["exit"]) is not int
+                    or result["exit"] not in (range(1, 126) if phase == "red" else (0,))):
+                raise ValueError(f"{vid}: invalid {phase} exit or stdout")
+    missing = {i for i in defined if i.startswith(("S", "T"))} - covered
+    if missing:
+        raise ValueError("missing automated verification: " + ", ".join(sorted(missing)))
+    return specs
+
+
 def check_body(body):
-    body = re.sub(r"<!--.*?-->|^(```|~~~).*?^\1 *$", "", body, flags=re.M | re.S)
+    blocks = []
+
+    def mask(match):
+        if match[2] != "json":
+            return ""
+        blocks.append(match[3])
+        return f"\0{len(blocks)-1}\0"
+
+    if "\0" in body:
+        raise ValueError("invalid NUL in plan")
+    body = re.sub(r"<!--.*?-->|^(```|~~~)([^\n]*?) *\n(.*?)^\1 *$", mask, body, flags=re.M | re.S)
     parts = re.split(r"^## (.+?) *$", body, flags=re.M)
     headings = parts[1::2]
     sections = dict(zip(headings, parts[2::2]))
@@ -111,6 +182,7 @@ def check_body(body):
     missing = set(re.findall(r"\b(?:AC|T|S|V)\d+\b", body)) - defined
     if missing:
         raise ValueError("undefined references: " + ", ".join(sorted(missing)))
+    return check_specs(sections, blocks, defined)
 
 
 def validate(path):
@@ -119,8 +191,9 @@ def validate(path):
     request = path.with_name(f"{fields['id']}-request.txt")
     if not request.is_file() or not request.read_text(encoding="utf-8-sig").strip():
         raise ValueError(f"missing or empty original request: {request.name}")
-    check_body(body)
+    specs = check_body(body)
     check_dependencies(path, fields["id"])
+    return specs
 
 
 if __name__ == "__main__":

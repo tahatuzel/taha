@@ -29,6 +29,11 @@ Other changes.
 ### S1 — Enforce limit (T1)
 ## Verification
 ### V1 - Check T1
+```json
+{"step":"S1","test":"T1","command":["python","probe.py"],
+ "red":{"exit":1,"stdout":"limit ignored"},
+ "green":{"exit":0,"stdout":"limit enforced"}}
+```
 ## Acceptance Criteria
 - [ ] AC1 - Limit enforced (S1, V1)
 """
@@ -81,7 +86,7 @@ class PlanTest(unittest.TestCase):
                     validate(self.path)
 
     def test_manual_criterion_can_link_only_to_verification(self):
-        plan = PLAN.replace("## Acceptance Criteria", "### V2 - Manual inspection\n## Acceptance Criteria")
+        plan = PLAN.replace("## Acceptance Criteria", '### V2 - Manual inspection\n```json\n{"manual":"Inspect the preview"}\n```\n## Acceptance Criteria')
         self.path.write_text(plan + "- [x] AC2 - Manual observation (V2)\n", encoding="utf-8")
         validate(self.path)
 

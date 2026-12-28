@@ -24,7 +24,7 @@ Start with `STATUS: <value>`. Use the first applicable outcome.
 - `BLOCKED` for a decision, missing prerequisite, ambiguous target or scope issue.
 - `VERIFICATION_FAILED` for an unexpected failure or unavailable required check.
 - `PARTIAL` for interrupted work or pending parts in the requested scope.
-- `TESTS_CREATED` for completed test work, including verified existing coverage, expected Red and explicit planned deferrals.
+- `TESTS_CREATED` for completed test work, including verified existing coverage, expected Red and preserved Green.
 - `IMPLEMENTED` for completed production work with all required checks passing.
 
 Reserve final acceptance for review. Keep the report concise.

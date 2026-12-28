@@ -17,6 +17,14 @@ Resolve the requested project or current directory to its Git root. Default to b
 4. Cross-check documented commands against configuration. For manual entries that conflict with evidence, preserve the original and flag the discrepancy. Mark unavailable tasks "Not configured", irrelevant ones "Not applicable" and uncertain details "Unverified" with the missing evidence. Do not invent production policies, approval rules or commands. Remove template author notes and unused placeholders in generated content.
 5. Command discovery is static by default. Do not install packages, launch services, migrate, deploy or run project checks just to document them. Distinguish inspected definitions from commands actually executed. Check the final diff for accidental changes, duplicated sections and sensitive data.
 
+## Discover application checks
+
+For each supported application surface, trace a real scenario through its entry point and assertions. Inspect CLI examples, API integration tests, headless UI flows, worker jobs and smoke scripts as applicable. Record the smallest repeatable command that exercises the behavior with concrete test input and an observable result. A readiness probe alone only establishes availability. Identify mocked boundaries and any behavior that still requires manual inspection.
+
+Find supported runner options for stable output and machine-readable reports. Document how to identify the selected case, its assertion failure, success, skips and empty discovery. Cite source paths for expected results and distinguish documented expectations from observed runs.
+
+Inspect fixtures and setup/teardown hooks for clock and timezone controls, random seeds, temporary paths, database isolation and external service substitutes. Record how to restore the same initial state before each run. Flag uncontrolled inputs and unsafe targets. Keep discovery static and document gaps instead of inventing controls.
+
 ## Discover project guidance
 
 When writing instructions, trace a representative change from an entry point through module boundaries to persistence or external services and its tests. Document where changes belong, dependency direction and relevant integration points. Leave symbol inventories to the map.
