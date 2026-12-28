@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use `review <filename>.md [S<n>|all]` for a saved plan. Perform the final pre-commit review of completed tests and implementation together against the feature plan, or inspect a working tree or branch for regressions, quality and security. Use plan-review for plans alone.
+description: Use `review plan.md` with an optional step ID such as `S2` or `all` for a saved plan. Perform the final pre-commit review of completed tests and implementation together against the feature plan, or inspect a working tree or branch for regressions, quality and security. Use plan-review for plans alone.
 ---
 
 # Review

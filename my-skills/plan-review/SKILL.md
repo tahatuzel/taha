@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: Use `plan-review <filename>.md [S<n>|all]` for a saved plan. Evaluate a make-it-specific plan against the project vision, architectural decisions and checkout before test writing and implementation. Use review for completed changes.
+description: Use `plan-review plan.md` with an optional step ID such as `S2` or `all` for a saved plan. Evaluate a make-it-specific plan against the project vision, architectural decisions and checkout before test writing and implementation. Use review for completed changes.
 ---
 
 # Plan Review

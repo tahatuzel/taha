@@ -1,6 +1,6 @@
 ---
 name: test-review
-description: Use `test-review <filename>.md [S<n>|all]` for a saved plan. Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for implement-plan. Verify focused cases before implementation without editing code. Use review for the final combined change.
+description: Use `test-review plan.md` with an optional step ID such as `S2` or `all` for a saved plan. Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for implement-plan. Verify focused cases before implementation without editing code. Use review for the final combined change.
 ---
 
 # Test Review

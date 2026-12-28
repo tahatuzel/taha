@@ -1,6 +1,6 @@
 ---
 name: create-test
-description: Use `create-test <filename>.md [S<n>|all]` for a saved plan. Write and validate automated tests for a specified make-it-specific plan or part using its Test Spec and Acceptance Criteria. Use for test-only work before implementation or to close coverage gaps afterward.
+description: Use `create-test plan.md` with an optional step ID such as `S2` or `all` for a saved plan. Write and validate automated tests for a specified make-it-specific plan or part using its Test Spec and Acceptance Criteria. Use for test-only work before implementation or to close coverage gaps afterward.
 ---
 
 # Create Tests
