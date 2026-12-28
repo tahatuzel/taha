@@ -24,7 +24,7 @@ Follow the [plan and step selection rules](../plan-scope.md). For a named plan, 
 
 ## Run project checks
 
-Use the current checkout as evidence. Prior reports are optional. Independently run critical and planned focused checks, using the [verification protocol](../verification.md) in `after` mode for automated V checks. Confirm selected cases, counts, skips, exit codes and artifacts. Run required project regression, type, build and security checks. Within this review run identical checks once per unchanged snapshot. Perform static security review and report gaps if no audit is available. Keep computer and browser control out of this workflow.
+Use the current checkout as evidence. Prior reports are optional. Independently run critical and planned focused checks, using the [verification protocol](../verification.md) in `current` mode for automated V checks. Confirm selected cases, counts, skips, exit codes and artifacts. Run required project regression, type, build and security checks. Within this review run identical checks once per unchanged snapshot. Perform static security review and report gaps if no audit is available. Keep computer and browser control out of this workflow.
 
 Inspect command side effects before running checks. When the current checkout contains the snapshot under review, run standard checks there. Expected ignored build output and test caches are allowed. Preserve tracked files and existing user files, the Git index and refs, and `.taha/.ai/`.
 

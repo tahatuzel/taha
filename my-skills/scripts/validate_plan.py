@@ -7,7 +7,7 @@ import re
 import sys
 from datetime import date
 from graphlib import TopologicalSorter
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 
 SECTIONS = {
@@ -95,9 +95,39 @@ def nonempty(value):
     return isinstance(value, str) and bool(value.strip()) and "\0" not in value
 
 
+def check_links(sections, specs):
+    tests = re.split(r"^### (T[1-9]\d*) [-—] ", sections["Test Spec"], flags=re.M)
+    declared = {tid: set(re.findall(r"\bAC\d+\b", content))
+                for tid, content in zip(tests[1::2], tests[2::2])}
+    linked = {tid: set() for tid in declared}
+    used = set()
+    for line in sections["Acceptance Criteria"].splitlines():
+        match = re.match(r"- \[[ xX]\] (AC[1-9]\d*)\b", line)
+        if not match:
+            continue
+        ac = match[1]
+        checks = set(re.findall(r"\bV\d+\b", line))
+        used.update(checks)
+        expected = set()
+        for vid in checks:
+            spec = specs[vid]
+            if "manual" not in spec:
+                expected.update((spec["step"], spec["test"]))
+                linked[spec["test"]].add(ac)
+        if expected != set(re.findall(r"\b[ST]\d+\b", line)):
+            raise ValueError(f"{ac}: S/T references must match the linked automated V checks")
+    if unused := specs.keys() - used:
+        raise ValueError("unlinked verification: " + ", ".join(sorted(unused)))
+    for tid in declared:
+        if declared[tid] != linked[tid]:
+            raise ValueError(f"{tid}: acceptance references disagree with verification links")
+
+
 def check_specs(sections, blocks, defined):
     specs = {}
     covered = set()
+    commands = {}
+    transitions = {}
     steps = re.split(r"^### (S[1-9]\d*) [-—] ", sections["Implementation Steps"], flags=re.M)
     cases = {sid: set(re.findall(r"\bT\d+\b", content))
              for sid, content in zip(steps[1::2], steps[2::2])}
@@ -118,9 +148,19 @@ def check_specs(sections, blocks, defined):
         specs[vid] = spec
         if set(spec) == {"manual"} and nonempty(spec["manual"]):
             continue
-        required = {"step", "test", "command", "green"}
-        if set(spec) not in (required, required | {"red"}):
-            raise ValueError(f"{vid}: expected step, test, command, green and optional red")
+        required = {"step", "test", "command", "green", "transition", "test_files"}
+        transition = spec.get("transition")
+        if transition not in ("red_to_green", "green_to_green"):
+            raise ValueError(f"{vid}: expected red_to_green or green_to_green")
+        if transition == "red_to_green":
+            required.add("red")
+        if set(spec) != required:
+            raise ValueError(f"{vid}: incorrect fields for {transition}: {sorted(set(spec) ^ required)}")
+        files = spec["test_files"]
+        if (not isinstance(files, list) or not files or any(
+                not nonempty(f) or PureWindowsPath(f).anchor or ".." in PureWindowsPath(f).parts
+                for f in files)):
+            raise ValueError(f"{vid}: expected repository-relative test_files")
         for key, prefix in (("step", "S"), ("test", "T")):
             ref = spec[key]
             if not nonempty(ref) or not ref.startswith(prefix) or ref not in defined:
@@ -131,6 +171,11 @@ def check_specs(sections, blocks, defined):
         command = spec["command"]
         if not isinstance(command, list) or not command or not all(map(nonempty, command)):
             raise ValueError(f"{vid}: expected command argument array")
+        if commands.setdefault(tuple(command), spec["test"]) != spec["test"]:
+            raise ValueError(f"{vid}: distinct tests need distinct focused commands")
+        key = (spec["step"], spec["test"])
+        if transitions.setdefault(key, transition) != transition:
+            raise ValueError(f"{vid}: conflicting transitions for the same step and test")
         for phase in ("green", "red"):
             if phase not in spec:
                 continue
@@ -142,6 +187,7 @@ def check_specs(sections, blocks, defined):
     missing = {i for i in defined if i.startswith(("S", "T"))} - covered
     if missing:
         raise ValueError("missing automated verification: " + ", ".join(sorted(missing)))
+    check_links(sections, specs)
     return specs
 
 

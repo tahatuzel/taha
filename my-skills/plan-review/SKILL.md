@@ -17,7 +17,7 @@ Assess execution readiness for both `create-test` and `implement-plan` in separa
 
 ## Review execution readiness
 
-Read [verification specifications](../verification.md). Run the bundled validate_plan.py on saved plans without executing plan commands. For pasted text inspect the same constraints. Check every slice independently exercises observable behavior, every changed case has assertion-specific Red, and every preserved case has a justified Green baseline. Reject unsafe commands, uncontrolled fixtures, false positives and mismatched S/T/V/AC links.
+Read [verification specifications](../verification.md). Run the bundled validate_plan.py on saved plans without executing plan commands. For pasted text inspect the same constraints. Check every slice independently exercises observable behavior, every changed case has assertion-specific Red, and every preserved case has a justified Green baseline. Verify test_files covers the actual test and its assertion helpers, and the declared transition matches the original requirement. Reject unsafe commands, uncontrolled fixtures, false positives and mismatched S/T/V/AC links.
 
 - Trace each original outcome to criteria, planned tests or manual checks, implementation steps and verification. Check the reverse mapping for unauthorized scope. Flag contradictions and missing outcomes. Distinguish user requirements from technical choices. Never assume access to the planning conversation.
 

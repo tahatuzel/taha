@@ -30,12 +30,13 @@ Other changes.
 ## Verification
 ### V1 - Check T1
 ```json
-{"step":"S1","test":"T1","command":["python","probe.py"],
+{"step":"S1","test":"T1","transition":"red_to_green","test_files":["probe.py"],
+ "command":["python","probe.py"],
  "red":{"exit":1,"stdout":"limit ignored"},
  "green":{"exit":0,"stdout":"limit enforced"}}
 ```
 ## Acceptance Criteria
-- [ ] AC1 - Limit enforced (S1, V1)
+- [ ] AC1 - Limit enforced (T1, S1, V1)
 """
 
 
