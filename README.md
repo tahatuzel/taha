@@ -2,11 +2,13 @@
 
 Give your coding agent this prompt from the project where you want to work.
 
-> Install https://github.com/tahatuzel/taha in this project. Follow the README's agent setup instructions, verify the installation and stop. I will run `$learn` myself.
+> Install https://github.com/tahatuzel/taha in this project. Follow the README's agent setup instructions.
+
+For installation only, add "I will run `$learn` myself."
 
 ## Agent setup
 
-Your task ends when the project-local installation is verified. **Do not invoke `$learn` or start any other workflow phase.**
+**Run `$learn` by default after installation passes verification.** Skip it only if the user explicitly requests installation only, asks you to stop before onboarding, or says they will run it themselves.
 
 1. Identify the target project before downloading anything. Use the explicitly named project or the user's current project. Run `git rev-parse --show-toplevel` there. If the target is ambiguous or outside a Git repository, ask for the intended Git root. Never initialize a repository or guess a sibling project.
 2. Read applicable project instructions and record `git status --short`. Preserve existing work, including pending edits to `.gitignore`. Check for Git and Python 3.10 or newer. The installer uses only the standard library.
@@ -49,7 +51,13 @@ print("Private files verified")
 
 - Require successful exits, `Verified 12 private skills` from the installer and its check, and `Private files verified`. Compare `git status --short` with the initial state. Inspect any new ignore rules. Only missing exclusions for `/.agents/skills/` and `/.taha/` should change outside the private directories.
 - If anything fails, report the failed step, error and any partial changes. Use existing Git credentials for private access. Never put tokens in URLs. Preserve conflicting files and tracked paths. Do not force an overwrite, untrack files, or claim success after a failed check.
-- Leave the target's root `AGENTS.md`, global agent settings and Git index untouched. Do not stage, commit or push. Report the target, source revision, verification outcome and any `.gitignore` changes. Finish with **Open a fresh session in the target project and run `$learn`.**
+- Leave the target's root `AGENTS.md`, global agent settings and Git index untouched. Do not stage, commit or push. Report the target, source revision, verification outcome and any `.gitignore` changes.
+
+### Onboard the project
+
+If the user opted out, stop after verification and confirm that `$learn` was skipped. Otherwise, run the full `$learn` skill from the target root. If the skill is unavailable in the current session, read and follow `.agents/skills/learn/SKILL.md` directly, resolving its relative links from that file.
+
+Verify that `.taha/.ai/AGENTS.md` and `.taha/.ai/repo_map.md` reflect the target project and remain ignored by Git. Report the skill's findings and any blockers separately from installation success. Stop after onboarding. Leave `$create-vision` and all later phases to the user.
 
 ## Installed layout
 
@@ -61,13 +69,13 @@ print("Private files verified")
 
 The installer can run again against identical files. It stops if a bundled file differs. Git ignore rules keep local files out of ordinary staging. Keep secrets out of these files.
 
-The remaining knowledge files are created as needed. `$learn` writes private guidance in `.taha/.ai/AGENTS.md` and generates `.taha/.ai/repo_map.md`. Leave vision, glossary and plans for their respective phases. If an agent lacks skill discovery, explicitly ask it to read and follow `.agents/skills/learn/SKILL.md` from the target root when you are ready.
+The remaining knowledge files are created as needed. `$learn` writes private guidance in `.taha/.ai/AGENTS.md` and generates `.taha/.ai/repo_map.md`. Leave vision, glossary and plans for their respective phases.
 
 ## Manual V1 workflow after setup
 
 Use a fresh session for every invocation and keep the same checkout.
 
-1. Run `$learn`, then `$create-vision` if needed.
+1. If you opted out of onboarding, run `$learn`. Once onboarding is complete, use `$create-vision` if needed.
 2. Invoke `$make-it-specific` with the original request, then `$plan-review` with the saved filename.
 3. For each step use `$create-test`, `$test-review`, `$implement-plan` and `$review` with the same filename and step selector, for example `001-export.md S1`.
 4. Run `$review 001-export.md all` before considering a commit. Only invoke `$commit` explicitly.
