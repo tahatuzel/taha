@@ -116,6 +116,9 @@ def check_body(body):
 def validate(path):
     fields, body = read_plan(path)
     check_fields(fields)
+    request = path.with_name(f"{fields['id']}-request.txt")
+    if not request.is_file() or not request.read_text(encoding="utf-8-sig").strip():
+        raise ValueError(f"missing or empty original request: {request.name}")
     check_body(body)
     check_dependencies(path, fields["id"])
 

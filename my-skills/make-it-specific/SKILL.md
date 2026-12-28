@@ -29,7 +29,9 @@ For in-place amendments preserve the work ID, part, created_at, completed work a
 
 Use one plan for a coherent change. For large changes split by independently testable behavior. Each part gets the full test-first and review cycle. Order dependent parts explicitly in Goal and require verified prerequisites before execution. Allow concurrent parts only with independent inputs and disjoint edit boundaries. Define shared contracts, ownership and final integration checks up front. Keep the work ID and slug across parts, using files such as `003-export-part-1.md` and `003-export-part-2.md` with `part_no` values `"1/2"` and `"2/2"`.
 
-For a new plan, choose the next unused numeric work ID after inspecting existing plan names. Use at least three digits and a lowercase kebab-case slug. Keep the ID as a quoted string. Save a single-part plan as `.taha/.ai/plans/{id}-{slug}.md` with `part_no: "1/1"`. Avoid overwriting existing plans.
+For a new plan, choose the next unused numeric work ID after inspecting existing plans and request files. Use at least three digits and a lowercase kebab-case slug. Keep the ID as a quoted string. Save a single-part plan as `.taha/.ai/plans/{id}-{slug}.md` with `part_no: "1/1"`. Avoid overwriting existing plans.
+
+Save the original user request verbatim in UTF-8 at `.taha/.ai/plans/{id}-request.txt` before drafting the solution. Preserve its language, formatting and examples. Compare the saved text with the user message. Never persist secrets. If the source is missing or unsafe to store, request a safe original and stop. Share one file across all parts. Never overwrite it on updates or amendments. For older work recover missing text only from a user-supplied original. Record later agreed changes separately in Goal, identifying any superseded requirements.
 
 ```yaml
 ---
@@ -49,7 +51,7 @@ Use quoted JSON strings and inline arrays as shown. List other prerequisite work
 
 Assign local IDs anew for each part based on its actual cases and checks. Never copy sample commands or assume a particular stack. Use unique IDs per part. Start each test, production step and check with a heading like `### T1 - Title`, `### S1 - Title` or `### V1 - Title`. Use `- [ ] AC1 - condition (T1, S1, V1)` for criteria. Follow the frontmatter with an H1 carrying the ID, title, and part where applicable, then these sections.
 
-- **Goal** - Preserve the user request and agreed clarifications separately from technical choices. Describe the current and intended behavior, required starting conditions and invariants. Include binding constraints inline, even when linked by ADR ID. Keep rationale and project history in the ADR.
+- **Goal** - Reference the request filename and separate agreed clarifications from technical choices. Describe the current and intended behavior, required starting conditions and invariants. Include binding constraints inline, even when linked by ADR ID. Keep rationale and project history in the ADR.
 - **Target Files** — Name confirmed paths, identify proposed new paths, and explain each file's responsibility. For existing files, inspect the relevant code and describe the exact area or contract to change. Do not present guessed paths or unverified current behavior as facts.
 - **Non-Goals** — List plausible work deliberately outside the current scope.
 - **Test Spec** — Specify the tests to write and run before production edits, using the case format below.
@@ -103,4 +105,4 @@ When replacing an existing decision, keep the old record and set its `status` to
 
 Include integration criteria and checks for split plans. Resolve scripts relative to this skill directory. Run `python ../scripts/validate_plan.py <plan-path>` for each saved part and `python ../scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
 
-Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan filenames, step IDs, ADR IDs and any unresolved issue. After validation, suggest `$plan-review` for the saved plan. Leave invocation to the user.
+Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan and request filenames, step IDs, ADR IDs and any unresolved issue. After validation, suggest `$plan-review` for the saved plan. Leave invocation to the user.

@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: Use `plan-review <filename>.md` for a saved plan. Evaluate a make-it-specific plan against the project vision, architectural decisions and checkout before test writing and implementation. Use review for completed changes.
+description: Use `plan-review <filename>.md [S<n>|all]` for a saved plan. Evaluate a make-it-specific plan against the project vision, architectural decisions and checkout before test writing and implementation. Use review for completed changes.
 ---
 
 # Plan Review
@@ -17,7 +17,7 @@ Assess execution readiness for both `create-test` and `implement-plan` in separa
 
 ## Review execution readiness
 
-- Compare the supplied request and recorded requirements with each criterion. Flag contradictions and missing outcomes. Distinguish user requirements from technical choices. Never assume access to the planning conversation.
+- Trace each original outcome to criteria, planned tests or manual checks, implementation steps and verification. Check the reverse mapping for unauthorized scope. Flag contradictions and missing outcomes. Distinguish user requirements from technical choices. Never assume access to the planning conversation.
 
 - Walk through each part using only its text and the checkout. Could a new agent implement and test it without the planning conversation or additional design decisions? Check that the plan spells out the binding contracts, data shapes, error behavior, and expected outcomes. Use the vision and ADRs to detect conflicts, never to silently fill gaps.
 - Walk through the edits in order. Distinguish existing prerequisites from artifacts the plan creates. Check that each step has the inputs it needs, reaches the intended entry points, and preserves required compatibility. Verify declared dependencies are acyclic, complete and available before dependent work starts. Check that parallel parts can start concurrently, agree on interfaces and file ownership, and cover integration.

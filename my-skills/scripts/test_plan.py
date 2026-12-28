@@ -39,6 +39,23 @@ class PlanTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "001-demo.md"
+        self.request = self.path.with_name("001-request.txt")
+        self.request.write_text("Check a limit.", encoding="utf-8")
+
+    def test_original_request_required(self):
+        self.path.write_text(PLAN, encoding="utf-8")
+        self.request.write_text(" \n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "001-request.txt"):
+            validate(self.path)
+        self.request.unlink()
+        with self.assertRaisesRegex(ValueError, "001-request.txt"):
+            validate(self.path)
+
+    def test_parts_share_original_request(self):
+        for part in (1, 2):
+            path = self.path.with_name(f"001-demo-part-{part}.md")
+            path.write_text(PLAN.replace("1/1", f"{part}/2"), encoding="utf-8")
+            validate(path)
 
     def test_plan(self):
         self.path.write_text(PLAN, encoding="utf-8")

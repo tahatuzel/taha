@@ -1,6 +1,6 @@
 ---
 name: implement-plan
-description: Use `implement-plan <filename>.md` for a saved plan. Apply only the production steps of a user-selected plan or part. Use for new features, intentional updates, and planned refactoring. Run existing tests to verify the implementation. Leave test authoring to create-test.
+description: Use `implement-plan <filename>.md [S<n>|all]` for a saved plan. Apply only the production steps of a user-selected plan or part. Use for new features, intentional updates, and planned refactoring. Run existing tests to verify the implementation. Leave test authoring to create-test.
 ---
 
 # Implement Plan

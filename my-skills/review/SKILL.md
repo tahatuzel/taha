@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use `review <filename>.md` for a saved plan. Perform the final pre-commit review of completed tests and implementation together against the feature plan, or inspect a working tree or branch for regressions, quality and security. Use plan-review for plans alone.
+description: Use `review <filename>.md [S<n>|all]` for a saved plan. Perform the final pre-commit review of completed tests and implementation together against the feature plan, or inspect a working tree or branch for regressions, quality and security. Use plan-review for plans alone.
 ---
 
 # Review
@@ -17,7 +17,7 @@ Follow the [plan and step selection rules](../plan-scope.md). For a named plan, 
 
 ## Assess the change
 
-- For planned work, inspect both the tests from `create-test` and the implementation from `implement-plan`, including relevant files already committed before the current diff. For each selected part, trace criterion IDs to Test Spec cases, actual assertions and production steps. Check that the tests would catch missing or incorrect behavior. Flag missing cases, weakened expectations, skipped tests and mocks that bypass the behavior. Distinguish manual criteria from missing automated coverage.
+- For planned work, trace each original outcome through the plan, actual test assertions or manual evidence, and production behavior. Flag omissions even if the three agree. Inspect both the tests from `create-test` and the implementation from `implement-plan`, including relevant files already committed before the current diff. For each selected part, trace criterion IDs to Test Spec cases, actual assertions and production steps. Check that the tests would catch missing or incorrect behavior. Flag missing cases, weakened expectations, skipped tests and mocks that bypass the behavior. Distinguish manual criteria from missing automated coverage.
 - Trace changed behavior through its entry points and affected callers. Check that the outcome matches the request and acceptance criteria, and flag material scope expansion or a conflict with applicable instructions or architectural decisions.
 - Inspect edge cases, error handling, regression exposure, dead code, and tests that may pass without exercising the change. Review security defensively through code and dependency evidence. Check for exposed credentials and weakened controls. Describe the affected code and mitigation without repeating secret values or providing exploitation steps.
 - Verify changed paths, symbols and imports against source. Expected map drift from pending changes is handled by `$commit` and does not affect the verdict.
