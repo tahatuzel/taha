@@ -11,6 +11,12 @@ Read the private project guidance in `.taha/.ai/AGENTS.md` when present alongsid
 - With no selector, reviews cover the named file and edits may proceed for a single-step file. For multi-step edits without a selector, return `STATUS: BLOCKED` and request one step ID or `all`. Reject unknown, repeated or conflicting selectors before doing any work. Never fall back to a broader scope.
 - For missing or ambiguous targets return `STATUS: BLOCKED` and identify the needed selection. Never guess. Before editing, verify the selected step's prerequisites against the checkout. Report missing prerequisites without implementing them.
 
+## All tests before production
+
+For `create-test` and `test-review`, `<filename>.md work` explicitly selects every test in every part of that work ID. This is the exception to single-file selection above. Resolve siblings beside the named file by matching quoted ID and slug. Require one file for every part from 1 through the agreed total, with consistent totals. Block missing, conflicting or duplicate parts. Qualify local IDs by filename. A single-file plan uses the same flow with one part. Keep `all` file-local and use narrower selectors for targeted repairs.
+
+Complete test creation across the work, then review all tests together before starting any production mission. Before the first production edit, resolve the same complete set and check that every planned automated case is present and its focused baseline matches. Use the current checkout, without requiring prior session reports. On resume, check completed cases with `current` and pending ones with `baseline`. Stop on missing cases, ambiguous progress or unexpected results. Keep the fresh implementation gate local to the selected mission.
+
 ## Original request for plan-based reviews
 
 All three reviewers must read `<id>-request.txt` beside the plan using its quoted work ID (for example, `001-request.txt`). For pasted plans use the target project's `.taha/.ai/plans/` directory. A verbatim original supplied directly by the user can stand in for a missing file on older plans. If the original is unavailable, blank or conflicts with a supplied original, return `STATUS: BLOCKED` and request the original or resolution. Never reconstruct it from the plan.

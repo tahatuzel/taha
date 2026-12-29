@@ -73,12 +73,13 @@ The remaining knowledge files are created as needed. `$learn` writes private gui
 
 ## Manual V1 workflow after setup
 
-Use a fresh session for every invocation and keep the same checkout.
+Use a fresh session for every invocation. Keep verification for each mission in the same checkout as its edits.
 
 1. If you opted out of onboarding, run `$learn`. Once onboarding is complete, use `$create-vision` if needed.
 2. Invoke `$make-it-specific` with the original request, then `$plan-review` with the saved filename.
-3. For each step use `$create-test`, `$test-review`, `$implement-plan` and `$review` with the same filename and step selector, for example `001-export.md S1`.
-4. Run `$review 001-export.md all` before considering a commit. Only invoke `$commit` explicitly.
+3. Each new file covers one mission with one local `S1` and as many tests as needed. Review every plan file. Run `$create-test 001-export-part-1.md work` to write all tests across all parts, then `$test-review 001-export-part-1.md work` to review them together.
+4. Only after all tests are ready, run `$implement-plan` per filename. Independent missions can run in parallel in isolated checkouts starting with the same complete tests and verified prerequisites.
+5. Review the combined work with `$review` before considering a commit. Only invoke `$commit` explicitly.
 
 On failure, see [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step).
 

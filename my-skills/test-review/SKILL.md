@@ -1,13 +1,13 @@
 ---
 name: test-review
-description: Use `test-review plan.md` with an optional step ID such as `S2` or `all` for a saved plan. Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for implement-plan. Verify focused cases before implementation without editing code. Use review for the final combined change.
+description: Use `test-review plan.md` with `work` for all tests across the work ID, or a step ID or `all` for focused work. Assess whether tests prepared by create-test cover a make-it-specific plan and are ready for implement-plan. Verify focused cases before implementation without editing code. Use review for the final combined change.
 ---
 
 # Test Review
 
 Review in English. Preserve source, tests, project records, Git index and refs. Do not invoke other skills or fix defects. Return only the verdict below.
 
-Assess the selected tests independently using the current checkout. No previous report or approval is required.
+In `work` mode reconcile every part?s Test Spec with collected cases and report readiness only if all parts pass review. Assess the selected tests independently using the current checkout. No previous report or approval is required.
 
 ## Establish the evidence
 

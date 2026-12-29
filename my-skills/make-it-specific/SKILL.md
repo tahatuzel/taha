@@ -29,7 +29,15 @@ For in-place amendments preserve the work ID, part, created_at, completed work a
 
 ## Write the plan
 
-Use one plan for a coherent change. For large changes split by independently testable behavior. Each part gets the full test-first and review cycle. Order dependent parts explicitly in Goal and require verified prerequisites before execution. Allow concurrent parts only with independent inputs and disjoint edit boundaries. Define shared contracts, ownership and final integration checks up front. Keep the work ID and slug across parts, using files such as `003-export-part-1.md` and `003-export-part-2.md` with `part_no` values `"1/2"` and `"2/2"`.
+Write one mission per new plan file. A mission delivers one independently testable outcome through one local production step (`S1`). Split separately deliverable outcomes into sibling files even when they touch the same component. Keep all edits needed for one outcome together across layers. Respect existing module and service boundaries. Plan one test-first cycle across the entire work ID. Write all T cases across all files, then review them together, then implement S missions in dependency order with independent missions in parallel. Never interleave test creation and production by mission.
+
+Design every automated case to run before any production edits, including downstream and integration cases. Use existing boundaries, explicit presence assertions or planned test fixtures. Keep each pending failure specific to its own missing behavior and stable as prerequisites land. Separate test setup from production dependencies. Schedule full-suite Green after all missions and use focused checks during implementation. If a meaningful baseline is impossible, flag the blocker before execution.
+
+- Give each mission a distinct action-oriented title. In Goal, state its outcome, owned files or symbols, inputs, outputs and failure contract. List prerequisite sibling filenames with observable readiness checks and identify siblings safe to run in parallel. Part numbers identify files, not execution order. Check sibling dependencies for cycles. Give each shared edit one owner. If several parts need a new contract or fixture, verify it in a prerequisite part first. Order parts that still share writes or mutable test state.
+- Under S1, list the edits in order. Link as many tests, checks and criteria as the mission needs. All local checks must be achievable without future missions. Preserve existing multi-step plans on amendment and put new missions in separate files.
+- When integration needs its own production change, give it a separate mission. Otherwise assign integration checks to the mission that completes the behavior. For example, after a shared export interface is ready, CSV and JSON exporters can proceed in parallel in separate files. A final part registers both and tests format selection.
+
+Keep the work ID and slug across parts, using files such as `003-export-part-1.md` and `003-export-part-2.md` with `part_no` values `"1/2"` and `"2/2"`.
 
 For a new plan, choose the next unused numeric work ID after inspecting existing plans and request files. Use at least three digits and a lowercase kebab-case slug. Keep the ID as a quoted string. Save a single-part plan as `.taha/.ai/plans/{id}-{slug}.md` with `part_no: "1/1"`. Avoid overwriting existing plans.
 
@@ -57,7 +65,7 @@ Assign local IDs anew for each part based on its actual cases and checks. Never 
 - **Target Files** — Name confirmed paths, identify proposed new paths, and explain each file's responsibility. For existing files, inspect the relevant code and describe the exact area or contract to change. Do not present guessed paths or unverified current behavior as facts.
 - **Non-Goals** — List plausible work deliberately outside the current scope.
 - **Test Spec** — Specify the tests to write and run before production edits, using the case format below.
-- **Implementation Steps** — Give numbered edits in execution order, using the instructions below.
+- **Implementation Steps** — Use a single `### S1 - Title` heading with numbered edits in execution order.
 - **Verification** - Define each V check from project instructions and tooling, including working directory, prerequisites, phase, command, expected exit code, case counts or IDs, allowed skips, artifacts and failure action. Include applicable full suite, static, build and audit checks. State unavailable checks and manual evidence explicitly.
 - **Acceptance Criteria** - Give each observable requirement a checkbox ID (`AC1`, etc.), a pass/fail condition and at least one defined V ID on the checkbox line. Include relevant T and S IDs. For manual criteria define a V check with setup, actions and observable results. Explain why automation is unavailable.
 
@@ -80,7 +88,7 @@ Map each step to the cases to create and review before its production edits. Spe
 
 1. State existing and required behavior, exact repository-relative path, operation (create/update/remove), protected boundaries and stop conditions for mismatches. Name the existing symbol or insertion point, and exact new or changed signature, types, defaults, imports, dependencies, and callers as applicable. Identify existing helpers to reuse by name and path.
 2. Walk through the code in execution order. Specify each branch predicate, validation precedence, field mapping, transformation, state transition, side effect and its timing, failure propagation or rollback, and exact output where relevant. Include wiring through the entry point and downstream consumers. Use concrete code snippets or branch-by-branch pseudocode wherever prose leaves room for different implementations.
-3. Link the affected test IDs and give the focused rerun command or reference a command defined in this part. State which assertions should now pass, which remain pending until later steps, and what must stay green. Specify any required refactoring after green and the checks to rerun afterward.
+3. Link the affected test IDs and give the focused rerun command or reference a command defined in this part. State which assertions should now pass, and what must stay green. Specify any required refactoring after green and the checks to rerun afterward.
 
 Where a working pattern helps, include a Reference Implementation with verified path and symbol, what to reuse and what to exclude. Specify failure handling for each step and reference its V checks.
 
@@ -107,6 +115,6 @@ When replacing an existing decision, keep the old record and set its `status` to
 
 ## Finish
 
-Include integration criteria and checks for split plans. Run scripts from the target Git root. Run `python .taha/scripts/validate_plan.py <plan-path>` for each saved part and `python .taha/scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
+Include integration criteria and checks for split plans. Run scripts from the target Git root. Run `python .taha/scripts/validate_plan.py --single-mission <plan-path>` for each saved part (omit the flag only for an existing multi-step plan) and `python .taha/scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
 
-Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan and request filenames, step IDs, ADR IDs and any unresolved issue. After validation, suggest `$plan-review` for the saved plan. Leave invocation to the user.
+Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan and request filenames, each mission's prerequisites and parallel execution groups, step IDs, ADR IDs and any unresolved issue. After validation, suggest `$plan-review` for the saved plan. Leave invocation to the user.

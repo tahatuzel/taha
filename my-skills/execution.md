@@ -2,7 +2,7 @@
 
 The user selects the plan, part and phase in each session and manages reviews and retries. Start from the current checkout and the user's request. Never require earlier chat, review receipts, plan revisions or execution logs. Invocation authorizes only the requested phase. Respect all project and user approval boundaries.
 
-Check prerequisites before editing. For dependent parts, verify the required behavior exists before proceeding. Stop for a changed contract, missing required helper, unexpected scope, unresolved decision or regression requiring diagnosis. Report the mismatch and leave the next invocation to the user.
+Check prerequisites before editing. For test creation require only test prerequisites. For production verify the required upstream behavior exists before proceeding. Use isolated checkouts for concurrent edits so scope snapshots do not include another mission?s writes. Stop for a changed contract, missing required helper, unexpected scope, unresolved decision or regression requiring diagnosis. Report the mismatch and leave the next invocation to the user.
 
 Use the named files, symbols, helpers and prescribed operations. Follow local conventions for variable names, import order and formatting within authorized edits. Never design helpers, substitute algorithms, change contracts, add dependencies, edit project memory or reinterpret behavior to pass checks. Preserve unrelated work. Correct only your own mechanical errors such as syntax or incorrect imports, at most twice per unexpected failure. Rerun the same check after each correction. Stop immediately if a decision is needed.
 

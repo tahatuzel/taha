@@ -191,7 +191,7 @@ def check_specs(sections, blocks, defined):
     return specs
 
 
-def check_body(body):
+def check_body(body, *, single_mission=False):
     blocks = []
 
     def mask(match):
@@ -221,6 +221,8 @@ def check_body(body):
             if item in defined:
                 raise ValueError(f"duplicate ID {item}")
             defined.add(item)
+    if single_mission and {item for item in defined if item.startswith("S")} != {"S1"}:
+        raise ValueError("expected exactly one production step S1 per mission file")
     for line in sections["Acceptance Criteria"].splitlines():
         criterion = re.match(r"- \[[ xX]\] (AC[1-9]\d*)\b", line)
         if criterion and not defined.intersection(re.findall(r"\bV\d+\b", line)):
@@ -231,13 +233,13 @@ def check_body(body):
     return check_specs(sections, blocks, defined)
 
 
-def validate(path):
+def validate(path, *, single_mission=False):
     fields, body = read_plan(path)
     check_fields(fields)
     request = path.with_name(f"{fields['id']}-request.txt")
     if not request.is_file() or not request.read_text(encoding="utf-8-sig").strip():
         raise ValueError(f"missing or empty original request: {request.name}")
-    specs = check_body(body)
+    specs = check_body(body, single_mission=single_mission)
     check_dependencies(path, fields["id"])
     return specs
 
@@ -245,9 +247,10 @@ def validate(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
+    parser.add_argument("--single-mission", action="store_true", help="require exactly one production step named S1")
     args = parser.parse_args()
     try:
-        validate(args.plan)
+        validate(args.plan, single_mission=args.single_mission)
     except (OSError, ValueError) as exc:
         sys.exit(f"{args.plan}: {exc}")
     print("Plan structure valid")

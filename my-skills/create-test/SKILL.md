@@ -1,6 +1,6 @@
 ---
 name: create-test
-description: Use `create-test plan.md` with an optional step ID such as `S2` or `all` for a saved plan. Write and validate automated tests for a specified make-it-specific plan or part using its Test Spec and Acceptance Criteria. Use for test-only work before implementation or to close coverage gaps afterward.
+description: Use `create-test plan.md` with `work` for all tests across the work ID, or a step ID or `all` for focused work. Write and validate automated tests for a specified make-it-specific plan or part using its Test Spec and Acceptance Criteria. Use for test-only work before implementation or to close coverage gaps afterward.
 ---
 
 # Create Tests
@@ -19,6 +19,8 @@ Work from the user-selected plan. Write and run its tests before production chan
 4. Map each test ID to its criterion IDs, path, suite and test name. Add or extend the specified cases and reuse existing coverage where it already satisfies the contract. Follow the planned setup, actions, assertions and cleanup. Track direct checks and manual criteria separately. Derive expected values independently of the code under test. Verify behavior through the relevant interface and keep fixtures deterministic. Tests must distinguish correct behavior from plausible incorrect behavior; avoid assertions that only confirm code ran or mirror the implementation.
 
 ## Verify the appropriate mode
+
+In `work` mode write all planned T cases across all files before running the combined baseline pass. Order shared test fixtures first. Collect expected assertion failures across missions. Never start production to unblock a test.
 
 Follow the [verification protocol](../verification.md) for selected cases. Run `baseline` for test-first work or `current` for post-implementation work. Use the plan's working directory, prerequisites and focused commands for each selected part. Run any additional checks the selected plan or project rules require for this pass. Use the command line for tests and build checks. Do not use interactive computer or browser control.
 

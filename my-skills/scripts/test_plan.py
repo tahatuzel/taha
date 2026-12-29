@@ -67,6 +67,17 @@ class PlanTest(unittest.TestCase):
         self.path.write_text(PLAN, encoding="utf-8")
         validate(self.path)
 
+    def test_single_mission(self):
+        self.path.write_text(PLAN, encoding="utf-8")
+        validate(self.path, single_mission=True)
+        legacy = PLAN.replace("S1", "S2")
+        self.path.write_text(legacy, encoding="utf-8")
+        validate(self.path)
+        for plan in (legacy, PLAN.replace("### S1", "### S2 - Other (T1)\n### S1")):
+            self.path.write_text(plan, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "exactly one production step S1"):
+                validate(self.path, single_mission=True)
+
     def test_invalid(self):
         for before, after in [
             ('"001"', '1'), ('"1/1"', '"3/2"'), ('"draft"', '"old"'),
