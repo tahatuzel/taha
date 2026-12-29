@@ -18,6 +18,12 @@ Work from the user-selected plan. Write and run its tests before production chan
 3. Translate the expected behavior into inputs, conditions, and observable outcomes before examining any implementation. Base expectations on the specification and user request. Consult public signatures or contracts only as needed to call the supported entry point. Report material gaps as BLOCKED. Never change a specified expectation.
 4. Map each test ID to its criterion IDs, path, suite and test name. Add or extend the specified cases and reuse existing coverage where it already satisfies the contract. Follow the planned setup, actions, assertions and cleanup. Track direct checks and manual criteria separately. Derive expected values independently of the code under test. Verify behavior through the relevant interface and keep fixtures deterministic. Tests must distinguish correct behavior from plausible incorrect behavior; avoid assertions that only confirm code ran or mirror the implementation.
 
+## Organize tests by flow
+
+Follow the plan's test paths and runner discovery rules. Where placement is open, use a folder such as `tests/export/` with separate files for independent flows, such as `test_csv.py` and `test_json.py`. Keep related boundary cases together. If a split would invalidate planned paths or checks, flag it for plan revision and preserve the specified paths.
+
+Make each case runnable in isolation with fresh mutable state and its own cleanup. Keep setup local until multiple cases need the same behavior, then reuse a narrowly scoped fixture or helper. Keep the action and expected outcome visible in each test.
+
 ## Verify the appropriate mode
 
 In `work` mode write all planned T cases across all files before running the combined baseline pass. Order shared test fixtures first. Collect expected assertion failures across missions. Never start production to unblock a test.

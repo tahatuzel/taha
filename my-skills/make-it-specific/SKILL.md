@@ -71,6 +71,18 @@ Assign local IDs anew for each part based on its actual cases and checks. Never 
 
 Read [verification specifications](../verification.md) and include one JSON block per V. For each automated V declare test_files and the explicit transition, red_to_green for changed behavior or green_to_green for preserved behavior. Use the application checks discovered by `$learn` when available. Plan each S as a vertical slice from a callable entry point to an observable outcome, including all necessary layers. Give each slice its own focused check. Combine scaffolding with the behavior that proves it. For a new entry point, plan an executable assertion through an existing boundary or a deliberate presence assertion before edits. Flag an unavailable baseline as a blocker.
 
+### File layout by flow
+
+Resolve design decisions during planning. Each part must be executable from that part, its declared prerequisites and the repository without relying on chat history or asking the implementer to choose between designs. Use the existing Target Files, Test Spec and S1 sections to record these decisions.
+
+Map independent flows to separate production files under the relevant feature directory. Define how they exchange data through small, explicit contracts. Keep related steps together. Reuse existing modules and plan a shared helper only for genuinely repeated behavior.
+
+Trace each flow from entry point to result before assigning files. In Target Files, give each rule and side effect one owner. In S1, order edits by dependency and name the caller, callee and data passed at each boundary. Specify which decisions stay local to a flow and which existing behavior must remain untouched. Avoid new layers that only forward calls.
+
+For example, if CSV and JSON exports share a title limit, assign the check once to the existing export entry point before dispatch. Put formatting in separate CSV and JSON modules. Specify that each formatter receives validated titles and returns text, and that only the entry point calls the writer. Test the limit and absence of writes on failure at the entry point, and format-specific output in each formatter's suite.
+
+For multi-flow plans, group tests under `tests/<feature>/` or the project's equivalent. Give each independent flow its own discoverable file, such as `tests/export/test_csv.py` and `tests/export/test_json.py`. Group variants of one behavior in the same file. Ensure each file can run independently and use consistent paths in Target Files, T cases, V `test_files` and focused commands.
+
 ### Test Spec detail
 
 Inspect nearby tests, fixtures, runner configuration, and project scripts. Give the working directory, prerequisites, exact focused and full check commands, and expected outcomes. Distinguish verified commands from proposed commands for new targets. Reuse shared setup within the plan. Cover success, boundaries on both sides of a limit, invalid inputs, dependency failures, and preserved behavior wherever applicable.
@@ -114,6 +126,8 @@ For each new ADR, append a record to `.taha/.ai/decisions.json`. If missing, ini
 When replacing an existing decision, keep the old record and set its `status` to `superseded` and `superseded_by` to the new ID. Add the new ID to each affected plan part's `decision_ids`, and list the shared work ID once in the new ADR's `plan_ids`. Check the existing JSON before updating it. Surface invalid data without replacing it.
 
 ## Finish
+
+Read each part in isolation as the implementer. Trace a success case and each distinct failure path through the named symbols to the planned assertions. Check that shared signatures agree across parts, every required edit has an owner, and no step depends on an undeclared future change. Replace vague directions such as “extract common logic as needed” with a concrete decision or remove the unnecessary work.
 
 Include integration criteria and checks for split plans. Run scripts from the target Git root. Run `python .taha/scripts/validate_plan.py --single-mission <plan-path>` for each saved part (omit the flag only for an existing multi-step plan) and `python .taha/scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
 

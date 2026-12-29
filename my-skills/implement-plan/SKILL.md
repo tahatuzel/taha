@@ -20,6 +20,10 @@ Implement only the selected part or plan. Leave the final pre-commit assessment 
 
 ## Implement and verify
 
+Within the planned scope, give independent flows their own focused files under the relevant feature directory. Keep orchestration small and pass inputs and results explicitly so flows can change without reaching into each other's internals or sharing mutable state.
+
+Reuse existing modules first. Extract repeated logic when callers share the same rule and would change together. Keep closely related steps together and avoid pass-through wrappers, speculative interfaces and one file per function.
+
 1. Leave test completeness and quality assessment to `test-review`. Apply the [work-wide test prerequisite](../plan-scope.md#all-tests-before-production) before editing. Check planned cases only. Leave coverage analysis to test review. Never add or edit tests, test helpers, fixtures, snapshots, plans, or ADRs.
 2. Apply the [verification protocol](../verification.md) separately for each selected S in order, including under `all`. Before any production edit for that slice, run the step-level `before --state` gate for all linked automated checks. Require the intended failing assertion for each changed behavior and Green for preserved behavior. Only behavior-preserving work may have no Red. Stop before editing on an unexpected pass, missing test, setup failure or mismatch. Never reuse another phase's baseline.
 3. Make only the planned edits for this slice. Run the step-level `after --state` gate with the same baseline. Retry failed Green after permitted corrections. After a successful transition rerun every affected V with `current` after further refactoring. Require the runner's transition confirmation for each step before reporting IMPLEMENTED. Report both observations per V. Apply only the permitted mechanical corrections.
