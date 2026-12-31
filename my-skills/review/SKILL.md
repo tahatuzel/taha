@@ -32,6 +32,8 @@ If a check could modify protected files or write outside the checkout, redirect 
 
 ## Report findings
 
+Apply the [review consistency rules](../plan-scope.md#review-consistency) before assigning severity and status.
+
 Start with `STATUS: BLOCKED` for material defects, `STATUS: UNVERIFIED` for missing required evidence without a confirmed defect, or `STATUS: READY` only when all applicable criteria and required checks are verified. Report requirement coverage, correctness, quality and verification gaps separately. For each blocker identify the corrective edit or decision and check to repeat.
 
 List findings grouped by `Critical`, `Warning`, and `Note`, with the most consequential first. Use `Critical` for a release-blocking outcome, serious security exposure, or data loss. Use `Warning` for a material defect, regression, or unmet requirement. Use `Note` for a lower-impact observation. Give each finding a file and line when available, the relevant requirement or observed behavior, and the resulting impact. Separate check results and evidence gaps from defects. List the commands actually run and their outcomes. If no actionable issues are found, state that and identify any checks that remain unverified. Only for `STATUS: READY`, suggest `$commit` without invoking it.

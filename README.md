@@ -76,9 +76,9 @@ The remaining knowledge files are created as needed. `$learn` writes private gui
 Use a fresh session for every invocation. Keep verification for each mission in the same checkout as its edits.
 
 1. If you opted out of onboarding, run `$learn`. Once onboarding is complete, use `$create-vision` if needed.
-2. Invoke `$make-it-specific` with the original request, then `$plan-review` with the saved filename.
-3. Each new file covers one mission with one local `S1` and as many tests as needed. Review every plan file. Run `$create-test 001-export-part-1.md work` to write all tests across all parts, then `$test-review 001-export-part-1.md work` to review them together.
-4. Only after all tests are ready, run `$implement-plan` per filename. Independent missions can run in parallel in isolated checkouts starting with the same complete tests and verified prerequisites.
+2. Invoke `$make-it-specific` with the original request. Run `$plan-review 001-export-part-1.md work` to review every part together. Each new file covers one mission with one local `S1`.
+3. After `FEASIBLE`, run `$create-test 001-export-part-1.md work` to write shared fixtures and all tests, including integration, before running ready cases. Then run `$test-review 001-export-part-1.md work`. These three phases default to `work`. Reserve `S1` or file-local `all` for targeted repairs. Correct `PLAN_DEFECT` in the plan and `TEST_DEFECT` in the tests. Repeat the affected whole-work reviews after repairs.
+4. After `FEASIBLE` with `SCOPE: work` from test review, run `$implement-plan` per filename. Record checks waiting on declared production dependencies as deferred. Require each baseline immediately before its own step, once prerequisites pass. Independent missions can run in parallel in isolated checkouts starting with the same complete tests and verified prerequisites.
 5. Review the combined work with `$review` before considering a commit. Only invoke `$commit` explicitly.
 
 On failure, see [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step).

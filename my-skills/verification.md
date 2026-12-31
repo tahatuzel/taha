@@ -11,10 +11,12 @@ For example, use `### T2 - Reject over-limit export (AC2)`, `### S1 - Enforce ex
   "transition": "red_to_green",
   "test_files": ["tests/check_export.py"],
   "command": ["python", "tests/check_export.py", "over_limit"],
-  "red": {"exit": 1, "stdout": "over_limit FAIL expected ValueError but wrote 3 rows"},
+  "red": {"exit": 1, "stdout": "over_limit FAIL expected_ValueError unexpected_write"},
   "green": {"exit": 0, "stdout": "over_limit PASS too many titles, 0 writes"}
 }
 ```
+
+Use stable evidence for each case. For Red emit the case name, failing assertion and observed failure reason. Keep variable runner messages, timings and paths on stderr. If needed, plan a test adapter that maps structured results to these tokens only after validating the case, counts, assertion and cause. A different failure must produce a mismatch. Preserve exact comparisons for contractual values and existing plans.
 
 Use actual project commands and exact observable values. Declare `red_to_green` for new or changed behavior and include red. Use `green_to_green` for preserved behavior and omit red. It must match green twice. List the repository-relative test, adapter, helper and fixture files that define the check in test_files. Green requires exit 0. Red requires a positive test failure code below 126 and the exact intended assertion. Make skipped, empty, wrong-case and infrastructure results distinguishable. Prefer a stable runner mode. If necessary specify a small test-side adapter in Target Files and Test Spec for create-test to write. Derive output from real assertions or structured runner evidence. Preserve failures and reject unexpected counts or skips. Never print expected strings unconditionally or read expectations from the plan.
 
@@ -36,7 +38,7 @@ python -B .taha/scripts/verify.py "<plan>" S1 after --state "<private-temp-dir>/
 
 Only implement-plan uses this sequence. Create a fresh private directory outside the checkout for this invocation, separate from the scope snapshot. Before editing, require every automated check for the step to match. The runner writes a baseline only after all match. Keep the same path for after. The runner checks the checkout path, plan, step and declared test files, then consumes the baseline on success. A failed Green allows a mechanical correction and another after. Clean up temporary records when stopping. Never reuse a previous session's evidence. Keep the scope check for edits outside declared files.
 
-For independent inspections use `python -B .taha/scripts/verify.py "<plan>" V1 baseline` to check the starting expectation or replace `baseline` with `current` to check Green. These modes neither create nor consume implementation evidence. Use them for test creation, reviews and additional reruns after a completed transition.
+For independent inspections use `python -B .taha/scripts/verify.py "<plan>" V1 baseline` to check the starting expectation or replace `baseline` with `current` to check Green. These modes neither create nor consume implementation evidence. Use them for ready cases during test creation, reviews and additional reruns after a completed transition.
 
 Inspect each argument, executable, referenced script and side effect before invoking verify.py. It runs the selected command directly with inherited environment and project-root working directory. Use only trusted, authorized, noninteractive checks. Never embed credentials. Block unsafe or unreviewed commands.
 

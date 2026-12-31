@@ -2,7 +2,7 @@
 
 The user selects the plan, part and phase in each session and manages reviews and retries. Start from the current checkout and the user's request. Never require earlier chat, review receipts, plan revisions or execution logs. Invocation authorizes only the requested phase. Respect all project and user approval boundaries.
 
-Check prerequisites before editing. For test creation require only test prerequisites. For production verify the required upstream behavior exists before proceeding. Use isolated checkouts for concurrent edits so scope snapshots do not include another mission?s writes. Stop for a changed contract, missing required helper, unexpected scope, unresolved decision or regression requiring diagnosis. Report the mismatch and leave the next invocation to the user.
+Check prerequisites before editing. For test creation require only test prerequisites. For production verify the required upstream behavior exists before proceeding. Use isolated checkouts for concurrent edits so scope snapshots do not include another mission's writes. Stop for a changed contract, missing required helper, unexpected scope, unresolved decision or regression requiring diagnosis. Report the mismatch and leave the next invocation to the user.
 
 Use the named files, symbols, helpers and prescribed operations. Follow local conventions for variable names, import order and formatting within authorized edits. Never design helpers, substitute algorithms, change contracts, add dependencies, edit project memory or reinterpret behavior to pass checks. Preserve unrelated work. Correct only your own mechanical errors such as syntax or incorrect imports, at most twice per unexpected failure. Rerun the same check after each correction. Stop immediately if a decision is needed.
 
@@ -24,7 +24,9 @@ Stop at the affected step and leave the next invocation to the user. Keep the or
 | Evidence | Next action |
 | --- | --- |
 | Ambiguous intent or conflicting requirements | Resolve with the user before a planning amendment and plan review. |
-| Missing prerequisite or incorrect plan assumption | Verify the prerequisite or amend via `$make-it-specific`, then repeat `$plan-review`. |
+| Missing prerequisite due now or incorrect plan assumption | Verify the prerequisite or amend via `$make-it-specific`, then repeat `$plan-review`. |
+| PLAN_DEFECT | Amend via `$make-it-specific`, repeat whole-work `$plan-review`, reconcile all tests and repeat whole-work `$test-review`. |
+| TEST_DEFECT | Repair via `$create-test` and repeat whole-work `$test-review` before production. |
 | Wrong assertion, missing coverage or unexpected pass | Request independent `$test-review`. Correct defective tests via `$create-test` and repeat test review. For an interrupted edit follow [recovery](verification.md#recover-an-interrupted-step) first. |
 | Production defect with sound tests | Retry the affected `$implement-plan` step using recovery if edits remain. For an independent bug outside this plan use `$bug-fix`. |
 | Missing tool, service or fixture setup | Restore the documented environment and rerun the affected phase. |
@@ -34,10 +36,10 @@ Stop at the affected step and leave the next invocation to the user. Keep the or
 
 Start with `STATUS: <value>`. Use the first applicable outcome.
 
-- `BLOCKED` for a decision, missing prerequisite, ambiguous target or scope issue.
+- `BLOCKED` for a decision, missing prerequisite due now, ambiguous target or scope issue.
 - `VERIFICATION_FAILED` for an unexpected failure or unavailable required check.
 - `PARTIAL` for interrupted work or pending parts in the requested scope.
-- `TESTS_CREATED` for completed test work, including verified existing coverage, expected Red and preserved Green.
+- `TESTS_CREATED` when all selected tests are written or covered and all ready checks match. Documented [deferred checks](plan-scope.md#deferred-checks) alone do not make test creation partial or blocked.
 - `IMPLEMENTED` for completed production work with all required checks passing.
 
 Reserve final acceptance for review. Keep the report concise.
