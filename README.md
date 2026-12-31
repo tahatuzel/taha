@@ -73,15 +73,21 @@ The remaining knowledge files are created as needed. `$learn` writes private gui
 
 ## Manual V1 workflow after setup
 
-Use a fresh session for every phase and keep the selected plan and its verification in the same checkout.
+Use a fresh session for every phase and keep each task's plan, tests, implementation and verification together in its own checkout.
 
 1. If you opted out of onboarding, run `$learn`. Then run `$create-vision` to define the end state of the application.
-2. For one app part, run `$make-it-specific` with the original request. Save one plan for that part, with focused tests and one local `S1`.
-3. Run `$plan-review <plan>.md` for only that plan. Fix material plan defects and repeat review for the same plan.
-4. Run `$create-test <plan>.md` to write the plan's tests, then `$test-review <plan>.md` to verify that coverage.
-5. Run `$implement-plan <plan>.md` to implement and verify that app part.
-6. Run `$review <plan>.md`, then invoke `$commit` explicitly for the verified plan result.
-7. Repeat from step 2 for the next app part. Use `$bug-fix` for an unexpected defect; it may correct the code and records without waiting for a feature plan.
+2. Run `$make-it-specific` with the original request. One plan can contain several independently testable tasks. Run `$plan-review <plan>.md` for the full design.
+3. For each ready task run `$create-test <plan>.md S1`, `$test-review <plan>.md S1`, `$implement-plan <plan>.md S1` and `$review <plan>.md S1` in order. Substitute the actual ID. Omit it for a single task. Write each task's tests only when its dependencies are ready.
+4. Run independent tasks concurrently in isolated Git checkouts with the same private bundle, plan, request and prerequisites. Keep ports and data separate. Integrate prerequisite changes and verify them before starting a dependent task. Run serially when isolation is unavailable.
+5. Once combined, run `$review <plan>.md all` for all focused checks, integration, full suites and manual acceptance. Invoke `$commit` explicitly after READY.
+
+For example, the following single frontmatter line allows S1 and S2 to proceed independently. S3 owns wiring and its integration test.
+
+```yaml
+tasks: {"S1":{"needs":[],"writes":["agent.py","test_agent.py"]},"S2":{"needs":[],"writes":["store.py","test_store.py"]},"S3":{"needs":["S1","S2"],"writes":["runtime.py","test_runtime.py"]}}
+```
+
+Use `python -B .taha/scripts/validate_plan.py --require-tasks <plan-path>` for new plans. The validator checks dependencies and declared file conflicts. Reviewers check runtime isolation and implicit dependencies. Legacy plans without tasks retain ordered execution.
 
 On failure, use [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step). Repair the selected plan or tests when the failure belongs to planned work. Use `$bug-fix` when confirmed behavior is broken or diagnosis must span the existing codebase.
 

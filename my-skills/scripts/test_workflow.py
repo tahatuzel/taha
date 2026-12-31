@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from test_plan import PLAN
+from test_plan import PLAN, task_plan
 
 INSTALL = Path(__file__).resolve().parents[2] / "install.py"
 
@@ -84,6 +84,43 @@ class WorkflowTests(unittest.TestCase):
         demo.write_text("def allowed(n): return n <= 2")
         self.script("verify", plan, "S1", "after", "--state", state)
         self.script("verify", plan, "V1", "current")
+
+    def test_independent_tasks_then_combined_review(self):
+        plans = self.root / ".taha/.ai/plans"
+        plans.mkdir()
+        plan = plans / "001-demo.md"
+        (plans / "001-request.txt").write_text("Enforce limits")
+        source = task_plan({
+            "S1": {"needs": [], "writes": ["probe.py", "a"]},
+            "S2": {"needs": [], "writes": ["probe2.py", "b"]},
+            "S3": {"needs": ["S1", "S2"], "writes": ["probe3.py", "c"]},
+        })
+        source = source.replace("## Acceptance Criteria",
+                                '### V4 - Manual\n```json\n{"manual":"Inspect result"}\n```\n## Acceptance Criteria')
+        source += "- [ ] AC4 - Inspect result (V4)\n"
+        plan.write_text(source.replace('"python"', json.dumps(sys.executable)), encoding="utf8")
+        self.script("validate_plan", "--require-tasks", plan)
+        # Future probes do not exist while each independent task runs.
+        for step, probe, output in (("S2", "probe2.py", "b"), ("S1", "probe.py", "a"), ("S3", "probe3.py", "c")):
+            inputs = "abc" if step == "S3" else output
+            (self.root / probe).write_text(
+                "from pathlib import Path\n"
+                f"if not all(Path(x).exists() for x in {inputs!r}):\n"
+                "    print('limit ignored'); raise SystemExit(1)\n"
+                "print('limit enforced')\n")
+            state = self.tmp / step
+            self.script("verify", plan, step, "before", "--state", state)
+            (self.root / output).touch()
+            self.script("verify", plan, step, "after", "--state", state)
+        result = self.script("verify", plan, "all", "current")
+        self.assertEqual(result.count("matched green"), 3)
+        self.assertIn("V4 requires separate manual", result)
+        (self.root / "a").unlink()
+        result = self.script("verify", plan, "all", "current", code=1)
+        self.assertIn("V1 green mismatch", result)
+        self.assertIn("V2 matched green", result)
+        self.assertIn("V3 green mismatch", result)
+        self.script("verify", plan, "all", "baseline", code=2)
 
     def test_install_and_protection(self):
         ignore = (self.root / ".gitignore").read_bytes()

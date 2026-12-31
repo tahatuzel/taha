@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: Review one saved app-part plan with `plan-review plan.md`. Reserve step IDs and `all` for focused repair checks. Assess readiness for test creation and implementation.
+description: Review one saved app-part plan with `plan-review plan.md`. Use step IDs for focused checks. Assess readiness for test creation and implementation.
 ---
 
 # Plan Review
@@ -17,13 +17,13 @@ Assess execution readiness for both `create-test` and `implement-plan` in separa
 
 ## Review execution readiness
 
-Read [verification specifications](../verification.md). Run `python .taha/scripts/validate_plan.py --single-mission <plan>` for the selected saved file (omit the flag for established multi-step plans). For pasted text inspect the same constraints and report the missing saved file as unverified. Validate structure, T/S/V/AC links and safe commands. Check planned test_files against the proposed cases and assertion helpers. Require an assertion-specific Red prediction for changes and justified Green for preservation. Judge proposed checks by their design and available tooling. Test creation supplies actual files and results for ready cases.
+Read [verification specifications](../verification.md). Run `python .taha/scripts/validate_plan.py --require-tasks <plan>` for new plans (omit the flag for legacy files). For pasted text inspect the same constraints and report the missing saved file as unverified. Validate structure, T/S/V/AC links and safe commands. Check planned test_files against the proposed cases and assertion helpers. Require an assertion-specific Red prediction for changes and justified Green for preservation. Judge proposed checks by their design and available tooling. Test creation supplies actual files and results for ready cases.
 
-- Simulate one test batch for the selected scope. Verify shared test helpers can be written first and every selected test can be authored before production. Check for conflicting fixture definitions, incompatible signatures and pending imports that break ready cases. Only execution may wait for declared production prerequisites.
+- Simulate each task after just its prerequisites. Verify shared helpers, imports, callers and test selectors. Check that unordered tasks cannot interfere through file reads, writes, shared resources or implicit startup dependencies. Verify wiring ownership and final combined checks. Apply [test adequacy and repair](../plan-scope.md#test-adequacy-and-repair). Do not block on test refinements that fit a declared case.
 - Trace each in-scope original outcome to criteria, planned tests or manual checks, implementation steps and verification. Check the reverse mapping for unauthorized scope. Flag contradictions and missing outcomes. Distinguish user requirements from technical choices. Never assume access to the planning conversation.
 
 - For each outcome trace a concrete input through the proposed entry point to its result, error and side effects. Verify changed interfaces, callers and protected behavior against the checkout. Distinguish a missing behavioral decision from equivalent internal implementations.
-- Walk the ordered edits and declared dependencies only. Check readiness, cycles, integration ownership and [deferred checks](../plan-scope.md#deferred-checks). Each step needs a runnable baseline after its prerequisites and before its edits. Multiple tests and edits may prove one outcome. Require one outcome for a new S1 and sequential execution for legacy steps.
+- Walk the ordered edits and declared dependencies only. Check readiness, cycles, integration ownership and [deferred checks](../plan-scope.md#deferred-checks). Each step needs a runnable baseline after its prerequisites and before its edits. Multiple tests and edits may prove one outcome. Preserve sequential execution for legacy steps.
 - Check that `create-test` can write the Test Spec before production changes and `implement-plan` can implement the steps without editing tests. Distinguish expected assertion failures from setup errors. For missing entry points accept a deliberate presence assertion at the owning step only if the test also checks the required behavior once available.
 - Trace each acceptance criterion from concrete setup and action through the planned branches to expected assertions, errors, state changes, and side effects. Apply the [Test Spec design rules](../make-it-specific/SKILL.md#test-spec-detail) to the combined cases. Verify the stated violations would fail and a correct implementation would pass. Accept equivalent coverage. Allow existing green coverage and explicit manual checks where appropriate.
 - Verify authorized paths, existing symbols, binding signatures and verification commands against project tooling. Each AC must name a V that proves it. Do not require exact imports, private helpers, matcher syntax or branch order unless a contract or check depends on them.
@@ -37,7 +37,9 @@ Apply the [review consistency rules](../plan-scope.md#review-consistency). On fa
 
 Start with exactly one status line. Use `STATUS: NOT_FEASIBLE` for confirmed material defects, `STATUS: BLOCKED` if missing evidence or an ambiguous target prevents a decision, or `STATUS: FEASIBLE` when the saved plan passes all required checks.
 
-After the status give `SCOPE: <filename> <selector>` for a repair, or `SCOPE: <filename>` for the selected plan. On failure list each independent blocker once, with the affected plan, ID or path and consequence. Identify any unverified scope. Omit stylistic suggestions.
+For a successful full graph review list dependency-free IDs and remaining edges after SCOPE. These describe scheduling, not observed completion.
+
+After the status give `SCOPE: <filename> <selector>` for a selected task, or `SCOPE: <filename>` for the selected plan. On failure list each independent blocker once, with the affected plan, ID or path and consequence. Identify any unverified scope. Omit stylistic suggestions.
 
 ```text
 STATUS: NOT_FEASIBLE

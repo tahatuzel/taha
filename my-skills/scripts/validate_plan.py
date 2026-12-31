@@ -7,6 +7,7 @@ import re
 import sys
 from datetime import date
 from graphlib import TopologicalSorter
+from itertools import combinations
 from pathlib import Path, PureWindowsPath
 
 
@@ -34,7 +35,7 @@ def read_plan(path):
             continue
         key, _, raw = line.partition(":")
         raw = raw.strip()
-        value, end = json.JSONDecoder().raw_decode(raw)
+        value, end = json.JSONDecoder(object_pairs_hook=unique_keys).raw_decode(raw)
         trailing = raw[end:].strip()
         if key in fields or not key.isidentifier() or (trailing and not trailing.startswith("#")):
             raise ValueError(f"{path.name}: invalid or duplicate field {key}")
@@ -92,6 +93,18 @@ def unique_keys(pairs):
 
 def nonempty(value):
     return isinstance(value, str) and bool(value.strip()) and "\0" not in value
+
+
+def relative_files(files):
+    if not isinstance(files, list) or not files:
+        return False
+    for name in files:
+        if not nonempty(name):
+            return False
+        path = PureWindowsPath(name)
+        if path.anchor or not path.parts or ".." in path.parts:
+            return False
+    return True
 
 
 def check_links(sections, specs):
@@ -156,9 +169,7 @@ def check_specs(sections, blocks, defined):
         if set(spec) != required:
             raise ValueError(f"{vid}: incorrect fields for {transition}: {sorted(set(spec) ^ required)}")
         files = spec["test_files"]
-        if (not isinstance(files, list) or not files or any(
-                not nonempty(f) or PureWindowsPath(f).anchor or ".." in PureWindowsPath(f).parts
-                for f in files)):
+        if not relative_files(files):
             raise ValueError(f"{vid}: expected repository-relative test_files")
         for key, prefix in (("step", "S"), ("test", "T")):
             ref = spec[key]
@@ -232,13 +243,51 @@ def check_body(body, *, single_mission=False):
     return check_specs(sections, blocks, defined)
 
 
-def validate(path, *, single_mission=False):
+def check_tasks(tasks, specs):
+    steps = {spec["step"] for spec in specs.values() if "step" in spec}
+    if not isinstance(tasks, dict) or tasks.keys() != steps:
+        raise ValueError("tasks must define exactly the implementation steps")
+    graph = {}
+    access = {}
+    for sid, task in tasks.items():
+        if not isinstance(task, dict) or task.keys() != {"needs", "writes"}:
+            raise ValueError(f"{sid}: expected needs and writes")
+        needs = task["needs"]
+        if (not isinstance(needs, list) or any(not nonempty(s) or s not in steps for s in needs)
+                or len(needs) != len(set(needs))):
+            raise ValueError(f"{sid}: invalid or duplicate task dependency")
+        graph[sid] = needs
+        writes = task["writes"]
+        if not relative_files(writes):
+            raise ValueError(f"{sid}: expected nonempty repository-relative writes")
+        for name in writes:
+            access.setdefault(PureWindowsPath(name), {})[sid] = "write"
+    for spec in specs.values():
+        for name in spec.get("test_files", []):
+            access.setdefault(PureWindowsPath(name), {}).setdefault(spec["step"], "read")
+
+    ancestors = {}
+    for sid in TopologicalSorter(graph).static_order():
+        ancestors[sid] = set(graph[sid])
+        for parent in graph[sid]:
+            ancestors[sid].update(ancestors[parent])
+    for path, users in access.items():
+        for a, b in combinations(users, 2):
+            if users[a] == users[b] == "read":
+                continue
+            if a not in ancestors[b] and b not in ancestors[a]:
+                raise ValueError(f"{a} and {b}: unordered access to {path}")
+
+
+def validate(path, *, single_mission=False, require_tasks=False):
     fields, body = read_plan(path)
     check_fields(fields)
     request = path.with_name(f"{fields['id']}-request.txt")
     if not request.is_file() or not request.read_text(encoding="utf-8-sig").strip():
         raise ValueError(f"missing or empty original request: {request.name}")
     specs = check_body(body, single_mission=single_mission)
+    if require_tasks or "tasks" in fields:
+        check_tasks(fields.get("tasks"), specs)
     check_dependencies(path, fields["id"])
     return specs
 
@@ -247,9 +296,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
     parser.add_argument("--single-mission", action="store_true", help="require exactly one production step named S1")
+    parser.add_argument("--require-tasks", action="store_true", help="require a task graph for new plans")
     args = parser.parse_args()
     try:
-        validate(args.plan, single_mission=args.single_mission)
+        validate(args.plan, single_mission=args.single_mission, require_tasks=args.require_tasks)
     except (OSError, ValueError) as exc:
         sys.exit(f"{args.plan}: {exc}")
     print("Plan structure valid")

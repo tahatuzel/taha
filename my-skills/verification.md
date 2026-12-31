@@ -40,6 +40,8 @@ Only implement-plan uses this sequence. Create a fresh private directory outside
 
 For independent inspections use `python -B .taha/scripts/verify.py "<plan>" V1 baseline` to check the starting expectation or replace `baseline` with `current` to check Green. These modes neither create nor consume implementation evidence. Use them for ready cases during test creation, reviews and additional reruns after a completed transition.
 
+For final review run `python -B .taha/scripts/verify.py "<plan>" all current` when every automated V is safe and shares a compatible environment. It reports all automated mismatches and lists manual checks separately. Otherwise run individual V checks with their respective setups. Always verify manual checks and run the planned full suites separately. A successful automated run alone cannot establish READY.
+
 Inspect each argument, executable, referenced script and side effect before invoking verify.py. It runs the selected command directly with inherited environment and project-root working directory. Use only trusted, authorized, noninteractive checks. Never embed credentials. Block unsafe or unreviewed commands.
 
 Specify and restore the same starting state before each invocation. Fix relevant clock and timezone, seed random generators, use fresh temporary directories and isolated database fixtures with rollback or reset, and replace external calls with controlled fakes or sandbox services. Clean up even on failure. Identify uncontrolled conditions and block affected claims.

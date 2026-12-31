@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,6 +41,17 @@ Other changes.
 """
 
 
+def task_plan(tasks):
+    plan = PLAN.replace("depends_on: []", "depends_on: []\ntasks: " + json.dumps(tasks))
+    verification = PLAN[PLAN.index("### V1"):PLAN.index("## Acceptance Criteria")]
+    for i in (2, 3):
+        plan = plan.replace("## Implementation Steps", f"### T{i} - Case (AC{i})\n## Implementation Steps")
+        plan = plan.replace("## Verification", f"### S{i} - Task (T{i})\n## Verification")
+        check = verification.replace("V1", f"V{i}").replace("S1", f"S{i}").replace("T1", f"T{i}")
+        plan = plan.replace("## Acceptance Criteria", check.replace("probe.py", f"probe{i}.py") + "## Acceptance Criteria")
+        plan += f"- [ ] AC{i} - Outcome (T{i}, S{i}, V{i})\n"
+    return plan
+
 class PlanTest(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -66,6 +78,43 @@ class PlanTest(unittest.TestCase):
     def test_plan(self):
         self.path.write_text(PLAN, encoding="utf-8")
         validate(self.path)
+        with self.assertRaisesRegex(ValueError, "tasks"):
+            validate(self.path, require_tasks=True)
+
+    def test_parallel_tasks_and_ordered_reuse(self):
+        tasks = {
+            "S1": {"needs": [], "writes": ["src/a.py", "probe.py"]},
+            "S2": {"needs": [], "writes": ["src/b.py", "probe2.py"]},
+            "S3": {"needs": ["S1", "S2"], "writes": ["src/a.py", "probe3.py"]},
+        }
+        self.path.write_text(task_plan(tasks), encoding="utf-8")
+        validate(self.path, require_tasks=True)
+        tasks["S2"]["needs"] = ["S1"]
+        tasks["S3"]["needs"] = ["S2"]
+        self.path.write_text(task_plan(tasks), encoding="utf-8")
+        validate(self.path)
+
+    def test_invalid_task_graph(self):
+        tasks = {
+            "S1": {"needs": [], "writes": ["src/a.py"]},
+            "S2": {"needs": ["S1"], "writes": ["probe2.py"]},
+            "S3": {"needs": [], "writes": ["src/b.py"]},
+        }
+        for graph, error in [
+            ({"S1": tasks["S1"]}, "exactly"),
+            ({**tasks, "S4": tasks["S3"]}, "exactly"),
+            ({**tasks, "S1": {"needs": ["S2"], "writes": ["a.py"]}}, "cycle"),
+            ({**tasks, "S3": {"needs": ["S4"], "writes": ["a.py"]}}, "dependency"),
+            ({**tasks, "S3": {"needs": [], "writes": []}}, "relative"),
+            ({**tasks, "S3": {"needs": [], "writes": ["../a.py"]}}, "relative"),
+            ({**tasks, "S3": {"needs": [], "writes": ["C:/a.py"]}}, "relative"),
+            ({**tasks, "S3": {"needs": [], "writes": [r"SRC\A.py"]}}, "unordered"),
+            ({**tasks, "S3": {"needs": [], "writes": ["probe.py"]}}, "unordered"),
+        ]:
+            with self.subTest(graph=graph):
+                self.path.write_text(task_plan(graph), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, error):
+                    validate(self.path)
 
     def test_single_mission(self):
         self.path.write_text(PLAN, encoding="utf-8")

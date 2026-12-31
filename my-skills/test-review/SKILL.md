@@ -1,6 +1,6 @@
 ---
 name: test-review
-description: Use `test-review plan.md` to assess the tests for one app-part plan before implementation. Reserve step IDs and `all` for focused repair checks.
+description: Use `test-review plan.md` to assess the tests for one app-part plan before implementation. Select one task by step ID for multi-task plans.
 ---
 
 # Test Review
@@ -19,7 +19,7 @@ Reconcile the selected plan's Test Spec with its actual tests. Assess test quali
 
 ## Assess test quality
 
-- Check actual assertions against original outcomes, including gaps in the Test Spec. Map each required automated case to its criterion and actual test. Accept equivalent existing coverage. Separate manual checks and build commands from automated test cases.
+- Check actual assertions against selected outcomes, including gaps in the Test Spec. Respect other tasks' explicit ownership. Assess whether a raw failure or boundary input can expose a real gap before proposing more coverage. Map each required automated case to its criterion and actual test. Accept equivalent existing coverage. Separate manual checks and build commands from automated test cases.
 - Verify discovery and deterministic setup. Use the saved Test Spec as the design reference. Compare each planned violation and assertion with the combined coverage, accepting equivalent tests. For older plans derive missing examples from the required outcomes. Block a coverage gap only if it could let a specific required outcome fail undetected. Cite the requirement and counterexample. Do not modify code to perform this check.
 - Accept intended Red failures for missing behavior and Green results for preserved behavior. Accept a planned presence assertion as Red when the test also checks the required behavior once the entry point exists. Presence alone cannot prove behavior. Setup and discovery errors do not establish Red. Never infer an observed result from static inspection.
 - Reject material gaps such as a missing case, an incorrect expectation, a broken fixture or a test that cannot pass after correct implementation. Ignore stylistic preferences. If essential evidence is unavailable, identify what cannot be verified.
@@ -30,10 +30,9 @@ Apply the [review consistency rules](../plan-scope.md#review-consistency). On fa
 
 Start with exactly one status line. Use `STATUS: NOT_FEASIBLE` for confirmed material defects, `STATUS: BLOCKED` if missing evidence or an ambiguous target prevents a decision, or `STATUS: FEASIBLE` when coverage is sound and all checks due now are satisfied. A documented deferral alone does not block review.
 
-After the status give `SCOPE: <filename> <selector>` for a repair, or `SCOPE: <filename>` for the selected plan. For each confirmed defect use one category and name the file, IDs, evidence and impact.
+After the status give `SCOPE: <filename> <selector>` for a selected task, or `SCOPE: <filename>` for the selected plan. For each confirmed defect use one category and name the file, IDs, evidence and impact.
 
-- `PLAN_DEFECT` when following the Test Spec exactly would still miss a requirement or make the check impossible. Correct the plan first.
-- `TEST_DEFECT` when the plan is sufficient but the actual test, fixture or assertion is missing or incorrect. Accept equivalent coverage.
+Apply [test adequacy and repair](../plan-scope.md#test-adequacy-and-repair). Use TEST_DEFECT for coverage that can be repaired within an existing case. Reserve PLAN_DEFECT for necessary plan changes. Name the smallest affected scope and check to repeat.
 
 Report a shared cause once. Keep missing evidence separate from defects. Append any `DEFERRED: <file T/V> - <dependency> - due before <file step>` lines even on success. Omit stylistic suggestions.
 

@@ -29,13 +29,11 @@ For in-place amendments preserve the work ID, part, created_at, completed work a
 
 ## Write the plan
 
-Write one plan per app part. A plan delivers one independently testable app outcome through one local production step (`S1`) unless an existing legacy plan intentionally uses multiple steps. Keep all edits needed for that outcome together across layers. Respect existing module and service boundaries. Plan one test-first cycle for the selected plan: write and review its tests, implement it, review it, then commit it. Never interleave test creation and production inside the same plan cycle.
+Write one plan per app part. Choose the smallest independently verifiable tasks. Keep one S1 for a simple change. For larger work use a dependency graph. Each S delivers observable behavior with its own test-first cycle after prerequisites. Do not require future tests up front. Preserve legacy plans on amendment unless explicitly migrating.
 
-Design every test for writing and review up front. Define each baseline against the state immediately before its own step, after declared prerequisites pass. For dependent cases name the prerequisite, readiness check and affected T/V in Test Spec. Isolate imports and setup so pending dependencies cannot break other checks. Follow the [deferred check rules](../plan-scope.md#deferred-checks). Schedule full-suite Green after the selected plan is implemented.
-
-- Give the plan a distinct action-oriented title. In Goal, state its outcome, owned files or symbols, inputs, outputs and failure contract. Name only prerequisites required to begin this plan, with observable readiness checks. Give each shared edit one owner. Specify shared test fixtures, helpers and adapters once, with paths, signatures, setup, cleanup and consumers. Schedule them before all cases in the initial test batch.
-- Under S1, list the edits in order. Link as many tests, checks and criteria as the plan needs. All local checks must be achievable without future plans. Preserve existing multi-step plans on amendment.
-- Keep integration checks with the app part that completes the behavior. Do not split one app part across sibling plans solely to satisfy a mission convention.
+- Define shared interfaces, error contracts and readiness checks first. Assign each new shared helper or contract to its first tested producer. Consumers depend on that task. Prefer existing boundaries. Merge inseparable edits.
+- List every S in the single-line JSON `tasks` field. Use `needs` for direct predecessor IDs and `writes` for exact repository-relative production, test, fixture and documentation paths. Identify required reads and resources in each step. Unordered tasks must have independent inputs, disjoint writes, isolated resources and independently runnable checks. Add an edge for any conflicting access. Declare only real dependencies.
+- Assign wiring and cross-component checks to a task depending on the producers. Write its integration tests before wiring. In Verification specify final full-suite, regression, build and manual checks on the combined checkout. Final review is a verification phase, so it needs no artificial production step.
 
 For legacy split plans, keep the work ID and slug across parts. New plans should normally use a single part and avoid unnecessary sibling files.
 
@@ -52,6 +50,7 @@ status: "draft"
 part_no: "1/1"
 decision_ids: []
 depends_on: []
+tasks: {"S1":{"needs":[],"writes":["src/export.py","tests/check_export.py"]}}
 created_at: "YYYY-MM-DD"
 updated_at: "YYYY-MM-DD"
 ---
@@ -65,8 +64,8 @@ Assign local IDs anew for each part based on its actual cases and checks. Never 
   For each changed outcome identify the caller, concrete input and starting state, observable result or error, required and forbidden effects, and behavior to preserve. Cite the request, clarification, active decision or existing contract behind each constraint. Reference the relevant T/AC instead of repeating details. Resolve material unknowns before saving. Leave equivalent internal choices open.
 - **Target Files** — Name confirmed paths, identify proposed new paths, and explain each file's responsibility. For existing files, inspect the relevant code and describe the exact area or contract to change. Do not present guessed paths or unverified current behavior as facts.
 - **Non-Goals** — List plausible work deliberately outside the current scope.
-- **Test Spec** — Specify all tests up front and when each can run, using the case format below.
-- **Implementation Steps** — Use a single `### S1 - Title` heading with numbered edits in execution order.
+- **Test Spec** — Define each task's required outcomes, public test boundaries, blind spots and representative cases. Leave additional equivalent inputs and assertion details to create-test.
+- **Implementation Steps** — Use one heading per S with prerequisites, readiness checks, numbered edits and corresponding T/V IDs.
 - **Verification** - Define each V check from project instructions and tooling, including working directory, prerequisites, phase, command, expected exit code, case counts or IDs, allowed skips, artifacts and failure action. Include applicable full suite, static, build and audit checks. State unavailable checks and manual evidence explicitly.
 - **Acceptance Criteria** - Give each observable requirement a checkbox ID (`AC1`, etc.), a pass/fail condition and at least one defined V ID on the checkbox line. Include relevant T and S IDs. For manual criteria define a V check with setup, actions and observable results. Explain why automation is unavailable.
 
@@ -74,11 +73,11 @@ Read [verification specifications](../verification.md) and include one JSON bloc
 
 ### File layout by flow
 
-Resolve design decisions during planning. Each part must be executable from that part, its declared prerequisites and the repository without relying on chat history or asking the implementer to choose between designs. Use the existing Target Files, Test Spec and S1 sections to record these decisions.
+Resolve design decisions during planning. Each part must be executable from that part, its declared prerequisites and the repository without relying on chat history or asking the implementer to choose between designs. Use the existing Target Files, Test Spec and Implementation Steps sections to record these decisions.
 
 Map independent flows to separate production files under the relevant feature directory. Define how they exchange data through small, explicit contracts. Keep related steps together. Reuse existing modules and plan a shared helper only for genuinely repeated behavior.
 
-Trace each flow from entry point to result before assigning files. In Target Files, give each rule and side effect one owner. In S1, order edits by dependency and name the caller, callee and data passed at each boundary. Specify which decisions stay local to a flow and which existing behavior must remain untouched. Avoid new layers that only forward calls.
+Trace each flow from entry point to result before assigning files. In Target Files, give each rule and side effect one owner. In each S, order edits by dependency and name the caller, callee and data passed at each boundary. Specify which decisions stay local to a flow and which existing behavior must remain untouched. Avoid new layers that only forward calls.
 
 For example, if CSV and JSON exports share a title limit, assign the check once to the existing export entry point before dispatch. Put formatting in separate CSV and JSON modules. Specify that each formatter receives validated titles and returns text, and that only the entry point calls the writer. Test the limit and absence of writes on failure at the entry point, and format-specific output in each formatter's suite.
 
@@ -88,14 +87,14 @@ For multi-flow plans, group tests under `tests/<feature>/` or the project's equi
 
 Inspect nearby tests, fixtures, runner configuration, and project scripts. Give the working directory, prerequisites, exact focused and full check commands, and expected outcomes. Distinguish verified commands from proposed commands for new targets. Reuse shared setup within the plan. Cover success, boundaries on both sides of a limit, invalid inputs, dependency failures, and preserved behavior wherever applicable.
 
-For each case or parameter row, specify:
+For each focused case specify the following. Group related rows under one stable selector.
 
 1. **Identity and coverage** — Assign a test ID (`T1`, etc.), criterion ID, test path, suite, test name, level, and the specific behavior or regression it detects. Identify tests to add, extend, or keep passing.
 2. **Arrange and act** — Specify concrete inputs, relevant initial state, controlled dependencies and isolation. Show the call or request through the supported interface. Define new public or shared signatures, including error contracts. Reuse named fixtures where their behavior is verified.
 3. **Assert** — Give exact expected values or precise invariants and how to observe required and forbidden effects. Derive expectations independently of production logic. Leave equivalent matcher syntax to test creation. Specify stable runner evidence separately in V.
 4. **Red** — Predict the failing assertion and cause for pending behavior. Mark existing behavior expected to stay green. Resolve missing entry points in the test design. Setup, discovery, and import failures do not prove the intended Red.
 
-Before saving, walk through writing all fixtures and then every test for the selected app part, including integration tests, without changing production. Separate dependencies needed to write each case from those needed only to run it. Mark each case ready or identify the declared production prerequisite and exact step where its baseline is due. Check the Test Spec against each required observable outcome, including preserved behavior. Record the result in the relevant T cases so a fresh `create-test` or `test-review` session can use the same design without inventing scenarios.
+Apply the shared [test adequacy rules](../plan-scope.md#test-adequacy-and-repair). Simulate each task after its prerequisites, including writing its fixtures and tests before its own production edits. Check that no unrelated task must exist.
 
 - For each outcome identify a concrete violation, the input that exposes it and the assertion that would fail. Reuse an existing case by name when it already detects the violation. Add a case only for an uncovered requirement.
 - Check that setup reaches the intended branch and that a stub does not supply the result under test. For required side effects and forbidden effects specify how to observe them. For example, if invalid input must raise without writing, an exception assertion alone allows a write before raising. Specify the writer spy and zero-call assertion too.
@@ -136,6 +135,6 @@ When replacing an existing decision, keep the old record and set its `status` to
 
 Read the plan in isolation as the implementer. Trace a success case and each distinct failure path through the named symbols to the planned assertions. Check that shared signatures agree, every required edit has an owner, and no step depends on an undeclared future change. Replace vague directions such as “extract common logic as needed” with a concrete decision or remove the unnecessary work.
 
-Include integration criteria and checks for the selected app part. Run scripts from the target Git root. Run `python .taha/scripts/validate_plan.py --single-mission <plan-path>` for a new plan and `python .taha/scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
+Include integration criteria and checks for the selected app part. Run scripts from the target Git root. Run `python .taha/scripts/validate_plan.py --require-tasks <plan-path>` for a new plan and `python .taha/scripts/validate_decisions.py <decisions-path>` when present. Check plan-to-ADR links manually. Resolve structural errors before handoff.
 
-Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan and request filenames, prerequisites, step IDs, ADR IDs and unresolved issues. After validation, suggest `$plan-review <filename>.md` for the plan. Leave invocation to the user.
+Start the final report with `STATUS: PLANNED` after saving and validating, or `STATUS: BLOCKED` if unable to finish. Report mode, changed and preserved behavior, exact plan and request filenames, prerequisites, ready steps, dependency edges, ADR IDs and unresolved issues. After validation, suggest `$plan-review <filename>.md` for the plan. Leave invocation to the user.

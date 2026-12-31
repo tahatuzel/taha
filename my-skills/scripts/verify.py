@@ -66,11 +66,26 @@ def verify_step(plan, step, checks, before, state):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
-    parser.add_argument("target", help="step for implementation, V ID for independent inspection")
+    parser.add_argument("target", help="step for implementation, V ID for inspection, all for final current checks")
     parser.add_argument("phase", choices=("before", "after", "baseline", "current"))
     parser.add_argument("--state", type=Path, help="private temporary baseline file for one step")
     args = parser.parse_args()
     specs = validate(args.plan)
+    if args.target == "all":
+        if args.phase != "current" or args.state:
+            parser.error("all requires current without --state")
+        failures = []
+        for vid, spec in specs.items():
+            if "manual" in spec:
+                print(f"{vid} requires separate manual verification")
+                continue
+            try:
+                run_check(vid, spec, False)
+            except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+                failures.append(f"{vid}: {exc}")
+        if failures:
+            raise ValueError("\n".join(failures))
+        return
     if args.phase in ("baseline", "current"):
         spec = specs.get(args.target)
         if not spec or "manual" in spec or args.state:
