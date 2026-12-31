@@ -1,6 +1,6 @@
 ---
 name: create-test
-description: Use `create-test plan.md` or `create-test plan.md work` to write all planned tests across all parts before production. Reserve step IDs and `all` for targeted repairs.
+description: Use `create-test plan.md` to write all tests for one app-part plan before production. Use `all` for legacy multi-step creation or a step ID for repairs.
 ---
 
 # Create Tests
@@ -26,11 +26,11 @@ Make each case runnable in isolation with fresh mutable state and its own cleanu
 
 ## Verify the appropriate mode
 
-For initial creation, inventory every planned T across the work before editing. Write shared fixtures, helpers and adapters first, then all unit and integration cases, including cases awaiting production dependencies. Reuse equivalent existing tests. Reconcile the full inventory against actual files and case names before running any focused checks. Never invent scenarios to fill a design gap. Report missing design decisions as PLAN_DEFECT. Apply the [deferred check rules](../plan-scope.md#deferred-checks) in every scope. Never start production to unblock a test.
+For initial creation, inventory every planned T in the selected scope before editing. Write shared fixtures, helpers and adapters first, then all unit and integration cases, including cases awaiting production dependencies. Reuse equivalent existing tests. Reconcile the inventory against actual files and case names before running any focused checks. Never invent scenarios to fill a design gap. Report missing design decisions as PLAN_DEFECT. Apply the [deferred check rules](../plan-scope.md#deferred-checks) in every scope. Never start production to unblock a test.
 
 Follow the [verification protocol](../verification.md) for selected cases. Run `baseline` for ready test-first cases or `current` for post-implementation work. Use the plan's working directory, prerequisites and focused commands for each selected part. Run any additional checks the selected plan or project rules require for this pass. Use the command line for tests and build checks. Do not use interactive computer or browser control.
 
 - **Test-first (Red).** Confirm that each case for pending behavior fails because that behavior is missing. Inspect the test output. Correct only mechanical errors under the retry limit. Accept a planned presence failure only when the same test checks behavior once the entry point exists. Block an unintended import or setup failure. If a test passes unexpectedly, check whether it exercised the intended path or the behavior already exists. Keep genuine existing coverage passing.
 - **If explicitly asked to update tests after implementation.** Confirm that the same tests pass against the implementation. Apply the same correction limits. Review results against the coverage map and acceptance criteria. Passing tests support the conclusion that the planned behavior is implemented well only when all applicable criteria are covered and the checks exercise the intended paths; report any uncovered, unverified, or discrepant criteria explicitly.
 
-Report the plan and part, test IDs, criterion IDs, files, commands and observed results. For each expected Red, identify the actual failing assertion and cause. Report blocked cases for plan correction. Flag uncovered or unverified criteria. After the test work is complete, suggest `$test-review <filename>.md work` even after a focused repair. Leave invocation to the user.
+Report the plan and part, test IDs, criterion IDs, files, commands and observed results. For each expected Red, identify the actual failing assertion and cause. Report blocked cases for plan correction. Flag uncovered or unverified criteria. After test creation suggest `$test-review <filename>.md`. For a focused repair include the same step selector. Leave invocation to the user.

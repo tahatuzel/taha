@@ -34,6 +34,57 @@ class WorkflowTests(unittest.TestCase):
     def script(self, name, *args, **kwargs):
         return self.call(sys.executable, f".taha/scripts/{name}.py", *args, **kwargs)
 
+    def test_selected_plan_workflow_contract(self):
+        source = INSTALL.parent
+        readme = (source / "README.md").read_text(encoding="utf-8")
+        scope = (source / "my-skills" / "plan-scope.md").read_text(encoding="utf-8")
+        bug_fix = (source / "my-skills" / "bug-fix" / "SKILL.md").read_text(encoding="utf-8")
+
+        self.assertIn("create-vision", readme)
+        self.assertIn("plan-review <plan>.md", readme)
+        self.assertIn("create-test <plan>.md", readme)
+        self.assertIn("test-review <plan>.md", readme)
+        self.assertIn("implement-plan <plan>.md", readme)
+        self.assertIn("bug-fix", readme)
+        implementation = (self.root / ".agents/skills/implement-plan/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("have passed test review", implementation)
+        self.assertNotIn("only after test review reports", scope)
+        self.assertIn("unrestricted recovery route", bug_fix)
+
+        for content in (
+            readme,
+            scope,
+            bug_fix,
+            (source / "my-skills" / "plan-review" / "SKILL.md").read_text(encoding="utf-8"),
+            (source / "my-skills" / "test-review" / "SKILL.md").read_text(encoding="utf-8"),
+            (source / "my-skills" / "create-test" / "SKILL.md").read_text(encoding="utf-8"),
+            (source / "my-skills" / "implement-plan" / "SKILL.md").read_text(encoding="utf-8"),
+        ):
+            self.assertNotIn("whole-work", content)
+            self.assertNotIn("work-wide", content)
+            self.assertNotIn("SCOPE: work", content)
+
+    def test_selected_plan_without_review_history(self):
+        plans = self.root / ".taha/.ai/plans"
+        plans.mkdir()
+        plan = plans / "001-demo.md"
+        plan.write_text(PLAN.replace('"python"', json.dumps(sys.executable)), encoding="utf8")
+        (plans / "001-request.txt").write_text("Enforce limit")
+        (plans / "001-demo-part-2.md").write_text("Incomplete sibling draft")
+        self.script("validate_plan", "--single-mission", plan)
+        (self.root / "probe.py").write_text(
+            "from demo import allowed\n"
+            "if allowed(3): print('limit ignored'); raise SystemExit(1)\n"
+            "assert allowed(2)\nprint('limit enforced')\n")
+        demo = self.root / "demo.py"
+        demo.write_text("def allowed(n): return True")
+        self.script("verify", plan, "V1", "baseline")
+        state = self.tmp / "state"
+        self.script("verify", plan, "S1", "before", "--state", state)
+        demo.write_text("def allowed(n): return n <= 2")
+        self.script("verify", plan, "S1", "after", "--state", state)
+        self.script("verify", plan, "V1", "current")
+
     def test_install_and_protection(self):
         ignore = (self.root / ".gitignore").read_bytes()
         self.call(sys.executable, INSTALL, self.root)

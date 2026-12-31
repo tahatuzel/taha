@@ -7,7 +7,7 @@ description: Diagnose and correct faulty behavior without requiring a feature pl
 
 Read private project guidance in `.taha/.ai/AGENTS.md` when present alongside applicable repository instructions.
 
-Handle diagnosis, regression tests, production edits, project records and final verification. Finish in this session without delegation or a separate plan. Respect user approval boundaries throughout.
+Handle diagnosis, regression tests, production edits, project records and final verification. Finish in this session without delegation or a feature plan. `bug-fix` is the unrestricted recovery route: it may change any file needed to restore confirmed behavior, unlike plan-based implementation. Respect user approval boundaries and preserve unrelated work.
 
 Use English for all user communication.
 

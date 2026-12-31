@@ -1,13 +1,13 @@
 ---
 name: test-review
-description: Use `test-review plan.md` or `test-review plan.md work` to assess all tests together before implementation. Reserve step IDs and `all` for focused repair checks. Use review for the final combined change.
+description: Use `test-review plan.md` to assess the tests for one app-part plan before implementation. Reserve step IDs and `all` for focused repair checks.
 ---
 
 # Test Review
 
 Review in English. Preserve source, tests, project records, Git index and refs. Do not invoke other skills or fix defects. Return only the verdict below.
 
-For both implicit and explicit `work`, reconcile each part's Test Spec with its actual tests. Assess test quality across all parts. Implementation verifies each step's baseline separately. Assess the selected tests independently using the current checkout. No previous report or approval is required.
+Reconcile the selected plan's Test Spec with its actual tests. Assess test quality for this app part. Implementation verifies the step baseline separately. Assess the selected tests independently using the current checkout. No previous report or approval is required.
 
 ## Establish the evidence
 
@@ -30,7 +30,7 @@ Apply the [review consistency rules](../plan-scope.md#review-consistency). On fa
 
 Start with exactly one status line. Use `STATUS: NOT_FEASIBLE` for confirmed material defects, `STATUS: BLOCKED` if missing evidence or an ambiguous target prevents a decision, or `STATUS: FEASIBLE` when coverage is sound and all checks due now are satisfied. A documented deferral alone does not block review.
 
-After the status give `SCOPE: work` or `SCOPE: <filename> <selector>` for a repair. For each confirmed defect use one category and name the file, IDs, evidence and impact.
+After the status give `SCOPE: <filename> <selector>` for a repair, or `SCOPE: <filename>` for the selected plan. For each confirmed defect use one category and name the file, IDs, evidence and impact.
 
 - `PLAN_DEFECT` when following the Test Spec exactly would still miss a requirement or make the check impossible. Correct the plan first.
 - `TEST_DEFECT` when the plan is sufficient but the actual test, fixture or assertion is missing or incorrect. Accept equivalent coverage.
@@ -39,6 +39,6 @@ Report a shared cause once. Keep missing evidence separate from defects. Append 
 
 ```text
 STATUS: NOT_FEASIBLE
-SCOPE: work
+SCOPE: 001-export.md
 - TEST_DEFECT | 001-export.md AC2/T2 | The plan requires zero writes. T2 only checks the exception. Writing before raising would pass. Verify the writer received no calls.
 ```

@@ -4,7 +4,7 @@ The user selects the plan, part and phase in each session and manages reviews an
 
 Check prerequisites before editing. For test creation require only test prerequisites. For production verify the required upstream behavior exists before proceeding. Use isolated checkouts for concurrent edits so scope snapshots do not include another mission's writes. Stop for a changed contract, missing required helper, unexpected scope, unresolved decision or regression requiring diagnosis. Report the mismatch and leave the next invocation to the user.
 
-Use the named files, symbols, helpers and prescribed operations. Follow local conventions for variable names, import order and formatting within authorized edits. Never design helpers, substitute algorithms, change contracts, add dependencies, edit project memory or reinterpret behavior to pass checks. Preserve unrelated work. Correct only your own mechanical errors such as syntax or incorrect imports, at most twice per unexpected failure. Rerun the same check after each correction. Stop immediately if a decision is needed.
+Follow planned paths, boundaries, public and shared contracts, required algorithms and observable outcomes. Within authorized files choose local names, imports, private helpers and equivalent control flow when left open. Never invent behavior, change contracts, add dependencies, edit project memory or weaken tests to pass checks. Preserve unrelated work. Correct only your own mechanical errors such as syntax or incorrect imports, at most twice per unexpected failure. Rerun the same check after each correction. Stop immediately if a material decision is needed.
 
 ## Scope check
 
@@ -25,8 +25,8 @@ Stop at the affected step and leave the next invocation to the user. Keep the or
 | --- | --- |
 | Ambiguous intent or conflicting requirements | Resolve with the user before a planning amendment and plan review. |
 | Missing prerequisite due now or incorrect plan assumption | Verify the prerequisite or amend via `$make-it-specific`, then repeat `$plan-review`. |
-| PLAN_DEFECT | Amend via `$make-it-specific`, repeat whole-work `$plan-review`, reconcile all tests and repeat whole-work `$test-review`. |
-| TEST_DEFECT | Repair via `$create-test` and repeat whole-work `$test-review` before production. |
+| PLAN_DEFECT | Amend via `$make-it-specific`, repeat `$plan-review` for the selected plan, reconcile its tests and repeat `$test-review` for the selected plan. |
+| TEST_DEFECT | Repair via `$create-test` and repeat `$test-review` for the selected plan before production. |
 | Wrong assertion, missing coverage or unexpected pass | Request independent `$test-review`. Correct defective tests via `$create-test` and repeat test review. For an interrupted edit follow [recovery](verification.md#recover-an-interrupted-step) first. |
 | Production defect with sound tests | Retry the affected `$implement-plan` step using recovery if edits remain. For an independent bug outside this plan use `$bug-fix`. |
 | Missing tool, service or fixture setup | Restore the documented environment and rerun the affected phase. |

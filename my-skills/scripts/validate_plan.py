@@ -67,9 +67,8 @@ def check_dependencies(path, work_id):
         current = pending.pop()
         if current in graph:
             continue
-        files = set(path.parent.glob(f"{current}-*.md"))
-        if current == work_id:
-            files.add(path)
+        # Only explicit dependencies refer to an entire work ID.
+        files = {path} if current == work_id else set(path.parent.glob(f"{current}-*.md"))
         if not files:
             raise ValueError(f"missing dependency {current}")
         graph[current] = set()

@@ -73,15 +73,17 @@ The remaining knowledge files are created as needed. `$learn` writes private gui
 
 ## Manual V1 workflow after setup
 
-Use a fresh session for every invocation. Keep verification for each mission in the same checkout as its edits.
+Use a fresh session for every phase and keep the selected plan and its verification in the same checkout.
 
-1. If you opted out of onboarding, run `$learn`. Once onboarding is complete, use `$create-vision` if needed.
-2. Invoke `$make-it-specific` with the original request. Run `$plan-review 001-export-part-1.md work` to review every part together. Each new file covers one mission with one local `S1`.
-3. After `FEASIBLE`, run `$create-test 001-export-part-1.md work` to write shared fixtures and all tests, including integration, before running ready cases. Then run `$test-review 001-export-part-1.md work`. These three phases default to `work`. Reserve `S1` or file-local `all` for targeted repairs. Correct `PLAN_DEFECT` in the plan and `TEST_DEFECT` in the tests. Repeat the affected whole-work reviews after repairs.
-4. After `FEASIBLE` with `SCOPE: work` from test review, run `$implement-plan` per filename. Record checks waiting on declared production dependencies as deferred. Require each baseline immediately before its own step, once prerequisites pass. Independent missions can run in parallel in isolated checkouts starting with the same complete tests and verified prerequisites.
-5. Review the combined work with `$review` before considering a commit. Only invoke `$commit` explicitly.
+1. If you opted out of onboarding, run `$learn`. Then run `$create-vision` to define the end state of the application.
+2. For one app part, run `$make-it-specific` with the original request. Save one plan for that part, with focused tests and one local `S1`.
+3. Run `$plan-review <plan>.md` for only that plan. Fix material plan defects and repeat review for the same plan.
+4. Run `$create-test <plan>.md` to write the plan's tests, then `$test-review <plan>.md` to verify that coverage.
+5. Run `$implement-plan <plan>.md` to implement and verify that app part.
+6. Run `$review <plan>.md`, then invoke `$commit` explicitly for the verified plan result.
+7. Repeat from step 2 for the next app part. Use `$bug-fix` for an unexpected defect; it may correct the code and records without waiting for a feature plan.
 
-On failure, see [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step).
+On failure, use [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step). Repair the selected plan or tests when the failure belongs to planned work. Use `$bug-fix` when confirmed behavior is broken or diagnosis must span the existing codebase.
 
 ## Maintaining this source repository
 
