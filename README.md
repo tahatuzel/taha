@@ -91,6 +91,16 @@ Use `python -B .taha/scripts/validate_plan.py --require-tasks <plan-path>` for n
 
 On failure, use [failure routing](my-skills/execution.md#failure-routing) and [interrupted steps](my-skills/verification.md#recover-an-interrupted-step). Repair the selected plan or tests when the failure belongs to planned work. Use `$bug-fix` when confirmed behavior is broken or diagnosis must span the existing codebase.
 
+### Checking a repair in a fresh session
+
+Repeat the same review command in the same checkout. The [review procedure](my-skills/review-cycle.md) keeps open findings and a file comparison point under ignored `.taha/reviews/`, separately for each plan, phase and scope. Reviewers may update this private cache. It stores no approvals. A new checkout or changed original request starts an initial assessment. Ask for a fresh review to reassess the complete scope.
+
+To try this with a disposable plan, use a case requiring rejection above a limit without writing.
+
+1. Run `$test-review <plan>.md S1` with a test that checks rejection alone. Expect INITIAL and a TEST_DEFECT for the missing zero-write assertion when no other test covers it.
+2. Run `$create-test <plan>.md S1` to repair that case. In a fresh session repeat the review. Expect RECHECK, closure of the same finding and FEASIBLE if all other requirements pass. Another equivalent over-limit input alone should not block.
+3. In a separate trial remove the rejection assertion during the repair. Expect RECHECK to catch this regression. After a successful review, another invocation starts INITIAL.
+
 ## Maintaining this source repository
 
 From a local checkout of this repository, use `python install.py "<target-git-root>"` to install and `python install.py "<target-git-root>" --check` to verify. Run the source tests with `python -B -m unittest discover -s my-skills/scripts`.

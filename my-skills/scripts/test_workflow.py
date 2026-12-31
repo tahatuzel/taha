@@ -122,6 +122,37 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("V3 green mismatch", result)
         self.script("verify", plan, "all", "baseline", code=2)
 
+    def test_review_repair_across_sessions(self):
+        plans = self.root / ".taha/.ai/plans"
+        plans.mkdir()
+        plan = plans / "001-demo.md"
+        plan.write_text(PLAN, encoding="utf8")
+        request = plans / "001-request.txt"
+        request.write_text("Enforce limit")
+        args = ("review_state", plan, "test-review", "S1")
+        self.assertEqual(self.script(*args, "show").strip(), "INITIAL")
+        finding = "F1 AC1/T1 reject over-limit input without writes"
+        self.script(*args, "save", finding, "F2 verify the limit itself")
+        self.script(*args, "save", finding)
+        for phase, scope in [("review", "S1"), ("test-review", "S2"), ("test-review", "all")]:
+            self.assertEqual(self.script("review_state", plan, phase, scope, "show").strip(), "INITIAL")
+        (self.root / "probe.py").write_text("assert True")
+        state = json.loads(self.script(*args, "show"))
+        self.assertEqual(state, {"mode": "RECHECK", "round": 1, "open": [finding], "changed": ["probe.py"]})
+        self.script(*args, "save", finding)
+        self.assertEqual(json.loads(self.script(*args, "show"))["round"], 2)
+        self.assertNotIn("reviews", self.call("git", "status", "--short"))
+        request.write_text("Replace behavior")
+        self.assertEqual(self.script(*args, "show").strip(), "INITIAL")
+        self.script(*args, "save", "F3 replacement")
+        self.script(*args, "close")
+        self.assertEqual(self.script(*args, "show").strip(), "INITIAL")
+        self.script("review_state", plan, "test-review", "../S2", "save", finding, code=2)
+        (self.root / ".gitignore").write_text("/.agents/skills/\n")
+        failure = self.script(*args, "save", finding, code=2)
+        self.assertIn("cannot confirm review cache is ignored", failure)
+        self.assertFalse(list((self.root / ".taha/reviews").glob("*.json")))
+
     def test_install_and_protection(self):
         ignore = (self.root / ".gitignore").read_bytes()
         self.call(sys.executable, INSTALL, self.root)

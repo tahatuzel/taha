@@ -5,13 +5,13 @@ description: Review one saved app-part plan with `plan-review plan.md`. Use step
 
 # Plan Review
 
-Use English for all user communication. Review silently and read-only. Do not edit the plan, implement changes, execute plan commands or run scripts other than the structural validator, or update project memory. Return only the verdict below.
+Use English for all user communication. Review silently. The only permitted write is the private [review cache](../review-cycle.md). Do not edit the plan, implement changes, execute plan commands or run scripts other than the structural validator and review_state.py, or update project memory. Return only the verdict below.
 
 Assess execution readiness for both `create-test` and `implement-plan` in separate sessions. The user manages phase transitions.
 
 ## Establish the evidence
 
-1. Follow the [plan and step selection rules](../plan-scope.md).
+1. Follow the [plan and step selection rules](../plan-scope.md). Determine [review mode](../review-cycle.md) first. Limit the following checklist to that scope.
 2. Read applicable `AGENTS.md` files, `.taha/.ai/vision.md`, and `.taha/.ai/decisions.json` when present. Compare the plan with explicit project goals, exclusions, and constraints. Check both linked ADRs and other accepted decisions affecting the same areas. Follow `superseded_by` to the current rule. A historical choice alone cannot block a plan.
 3. Inspect the current checkout, including relevant staged, unstaged, and untracked work. Use `git --no-optional-locks status --short` where available. Read the actual source, callers, contracts, schemas, configuration, dependencies, tests, fixtures, and runner commands needed to verify the plan's assumptions. Treat the repository map as a navigation aid.
 
@@ -37,7 +37,7 @@ Apply the [review consistency rules](../plan-scope.md#review-consistency). On fa
 
 Start with exactly one status line. Use `STATUS: NOT_FEASIBLE` for confirmed material defects, `STATUS: BLOCKED` if missing evidence or an ambiguous target prevents a decision, or `STATUS: FEASIBLE` when the saved plan passes all required checks.
 
-For a successful full graph review list dependency-free IDs and remaining edges after SCOPE. These describe scheduling, not observed completion.
+For a successful initial full graph review list dependency-free IDs and remaining edges after SCOPE. These describe scheduling, not observed completion.
 
 After the status give `SCOPE: <filename> <selector>` for a selected task, or `SCOPE: <filename>` for the selected plan. On failure list each independent blocker once, with the affected plan, ID or path and consequence. Identify any unverified scope. Omit stylistic suggestions.
 
